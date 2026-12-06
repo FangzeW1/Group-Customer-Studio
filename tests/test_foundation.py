@@ -131,4 +131,3 @@ def test_missing_inquiry(app):
         with pytest.raises(InquiryNotFoundError):
             update_status(999, "Accepted")
         assert list_inquiries() == []
-
