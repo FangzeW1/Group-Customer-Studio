@@ -7,7 +7,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <header><a href="{{ url_for('index') }}">Bench &amp; Bolt</a></header>
+    <header>
+        <a href="{{ url_for('index') }}">Bench &amp; Bolt</a>
+        {% if coordinator_signed_in() %}
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Log out</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}">Coordinator login</a>
+        {% endif %}
+    </header>
     <main>{% block content %}{% endblock %}</main>
 </body>
 </html>

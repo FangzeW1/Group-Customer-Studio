@@ -7,6 +7,11 @@ body {
 }
 
 header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
     border-bottom: 1px solid #ddd;
     padding-bottom: 1rem;
 }
@@ -14,4 +19,21 @@ header {
 header a {
     color: inherit;
     font-weight: 700;
+}
+
+.login-form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 22rem;
+}
+
+.login-form button {
+    justify-self: start;
+    margin-top: 0.5rem;
+}
+
+input,
+button {
+    font: inherit;
+    padding: 0.35rem 0.6rem;
 }
