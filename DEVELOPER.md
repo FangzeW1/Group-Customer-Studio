@@ -59,6 +59,8 @@ same-status updates are rejected.
 
 | Method and path | Intended behavior |
 | --- | --- |
+| `GET /login`, `POST /login` | Public coordinator login. POST requires a CSRF token and redirects to the landing page on success. |
+| `POST /logout` | Clears the browser session and redirects to the landing page. Requires a CSRF token. |
 | `GET /` | Implemented landing page. Templates can extend `base.html` and override the `title` and `content` blocks. |
 | `GET /inquiries/new` | Proposed staff intake form. Use `PREFERRED_DAY_LABEL` for the optional field. |
 | `POST /inquiries` | Proposed intake action. Pass the four intake fields to `create_inquiry`. Render field errors with HTTP 422 or redirect with HTTP 303 to the new detail page. |
@@ -66,8 +68,40 @@ same-status updates are rejected.
 | `GET /inquiries/<int:inquiry_id>` | Proposed detail and intake confirmation. Call `get_inquiry`, return 404 for a missing ID and show the saved status with its next step from the spec. |
 | `POST /inquiries/<int:inquiry_id>/status` | Proposed status action. Pass the ID and submitted `status` to `update_status`. Return 404 for a missing ID or 409 for a rejected transition. Redirect with HTTP 303 to detail on success. |
 
-Keep the prototype on loopback. Before public deployment, enforce coordinator
-permissions on the server for private queue and staff-only detail reads and for
-coordinator writes, including intake and status changes. Direct unauthorized
-requests must expose no private data and cause no mutations. Authentication and
-production deployment are assigned to a later phase.
+## Coordinator access and forms
+
+Place coordinator inquiry routes at `/inquiries` or below `/inquiries/`.
+An application-level check protects every method on those paths, including
+routes added by future blueprints. Signed-out GET and HEAD requests redirect to
+login. Other signed-out requests receive HTTP 403 before any handler runs.
+Keep GET and HEAD read-only.
+
+Every HTML form that writes state, including intake and status updates, needs
+this hidden input. The shared template already includes it for logout.
+
+```html
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+```
+
+Send the token in the form body. Missing, stale, and mismatched tokens return
+HTTP 400 before the view runs. Login replaces the pre-login session, so obtain
+a fresh token from a rendered page after logging in. The service functions
+remain available for direct calls in application-context tests.
+
+## Testing coordinator routes
+
+Pass `TESTING=True`, a temporary `DATABASE` path, a test-only `SECRET_KEY`
+of at least 32 characters, `COORDINATOR_USERNAME`, and
+`COORDINATOR_PASSWORD_HASH` from Werkzeug's `generate_password_hash` with
+`method="scrypt"` to `create_app`. Tests ignore shell credentials and default
+to development cookie settings. Pass `AUTH_ENV="production"` and use an
+HTTPS test base URL to exercise secure cookies. Use the same test client to
+GET `/login`, POST the login token and credentials, then fetch a fresh token
+from the landing page or the protected form. A separate client can verify
+that direct unauthorized requests cannot reach the handler.
+
+Sessions expire after eight hours and logout clears the browser cookie.
+The cookie is signed and has no server-side revocation record. A copied cookie
+can remain valid until expiry or rotation of the credentials or signing key.
+This phase covers a single coordinator account and does not include login
+rate limiting or production hosting.
