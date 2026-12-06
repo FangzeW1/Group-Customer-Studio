@@ -49,11 +49,114 @@ Use synthetic data and keep the development server on loopback.
 Run all tests with `python -m pytest`. Tests use temporary SQLite files and
 configure their own credentials where needed.
 
-## Production configuration
+## Container image and development preview
 
-The application defaults to production mode. Set all three credential and
-secret variables through the deployment environment and serve the app over
-HTTPS. Startup fails if the username, supported password hash, or signing secret
-is missing or invalid. Production cookies use `Secure`, `HttpOnly`, and
-`SameSite=Lax`. Use `BENCH_BOLT_ENV=development` for loopback HTTP only.
-Production hosting and full workflow acceptance remain future work.
+The **Production image** GitHub Actions workflow runs pytest, builds the
+Docker image, and tests the running image for pull requests targeting `main`
+and pushes to `main`. After a successful push build, a separate job publishes
+that same verified image to `ghcr.io/fangzew1/group-customer-studio` with
+GitHub's built-in token. Pull requests publish no images.
+
+- `preview` moves to the most recently published verified image.
+- `sha-<full-commit-sha>` identifies a verified build. The workflow refuses to
+  overwrite an existing commit tag with different image content. An image
+  digest can also be used to pin an exact image.
+
+After the first successful push, a package maintainer must set the GHCR
+package visibility to **Public** for anonymous pulls. If a package already
+exists, confirm this repository has Actions write access to it. A public image
+still requires credentials and a signing secret at runtime. Use synthetic data
+for the preview. See [GitHub Packages access and visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
+
+## Production deployment
+
+The Compose project runs one Gunicorn worker with a 192 MiB container memory
+limit. It runs as UID/GID 10001 and has no published host port. Traefik routes
+HTTPS traffic to the app over its existing Docker network. The project owns
+its app container and SQLite volume.
+
+### Prepare the droplet
+
+1. Confirm the droplet has enough available memory to run the preview image.
+   Confirm the existing Traefik Docker provider is active and identify the
+   Docker network, HTTPS entrypoint, and certificate resolver it already uses.
+   Check that the hostname and `bench-bolt` Traefik router and service names
+   are available. Use the existing network and TLS configuration.
+2. Point the proposed hostname `bench-bolt.fwang-is373.lol` at the droplet
+   once the team approves it. If publishing an AAAA record, confirm the host
+   also serves HTTPS over IPv6.
+3. Copy `.env.production.example` to `.env.production` and restrict it with
+   `chmod 600 .env.production`. Fill in the hostname, Traefik settings, and
+   dedicated production credentials. Use the secret and hash generation
+   commands above and keep the hash single-quoted. Keep the file out of Git
+   and Docker build contexts. Startup requires valid credentials and a signing
+   secret. HTTPS is required for the secure production session cookie.
+
+See the [Traefik Docker provider reference](https://doc.traefik.io/traefik/v3.5/reference/routing-configuration/other-providers/docker/)
+for routing labels and shared network selection.
+
+### Start and verify Bench & Bolt
+
+From the checked-out deployment revision, use the project-specific Compose file
+and environment for every command. Compose pulls the published `preview` tag
+by default. Set `BENCH_BOLT_IMAGE` in `.env.production` to deploy a specific
+verified SHA tag or digest. Use quiet configuration validation so Compose does
+not print the resolved secrets.
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml config --quiet
+docker compose --env-file .env.production -f compose.production.yaml up -d --pull always --wait
+docker compose --env-file .env.production -f compose.production.yaml ps
+curl --fail --show-error https://bench-bolt.fwang-is373.lol/healthz
+```
+
+Use the configured hostname if it differs from the example. The health endpoint
+returns only `{"status":"ok"}` and checks HTTP liveness. Open the homepage over
+HTTPS and verify coordinator login and logout. Check that the other production
+applications still respond. HTTPS redirection from port 80 follows the droplet's
+existing Traefik configuration.
+
+For diagnostics, use `docker compose --env-file .env.production -f compose.production.yaml logs --tail=100 app`.
+To stop just Bench & Bolt, use the same Compose options with `stop app`.
+To roll back, set `BENCH_BOLT_IMAGE` to the known-good
+`ghcr.io/fangzew1/group-customer-studio:sha-<full-commit-sha>` or digest and rerun
+the same `up` and verification commands. Keep the Compose project name and
+SQLite volume. Back up the database and check schema compatibility before
+switching images.
+
+### SQLite and backups
+
+The named volume `bench-bolt_sqlite_data` stores `bench_bolt.sqlite` under
+`/app/instance`. A fresh volume is initialized from the image's UID/GID 10001
+data directory. If restoring into an existing volume, ensure that UID/GID
+10001 can write both the database file and its directory. Regular container
+recreation preserves the volume. Avoid `docker compose down -v` or volume
+pruning on the shared droplet.
+
+Back up the database before upgrades and on a regular schedule. For a consistent
+snapshot while the app is running, use SQLite's backup API and keep the backup
+in protected storage outside the container volume. For example:
+
+```sh
+umask 077
+docker compose --env-file .env.production -f compose.production.yaml exec -T app python -c 'import sqlite3; source = sqlite3.connect("/app/instance/bench_bolt.sqlite"); snapshot = sqlite3.connect("/tmp/bench-bolt-backup.sqlite"); source.backup(snapshot); snapshot.close(); source.close()'
+docker compose --env-file .env.production -f compose.production.yaml cp app:/tmp/bench-bolt-backup.sqlite "./bench-bolt-$(date +%Y%m%d-%H%M%S).sqlite"
+docker compose --env-file .env.production -f compose.production.yaml exec -T app rm /tmp/bench-bolt-backup.sqlite
+```
+
+See [Docker volume documentation](https://docs.docker.com/engine/storage/volumes/)
+for volume lifecycle and restore guidance.
+
+### Login throttling
+
+The coordinator account allows 10 login submissions with valid CSRF tokens per
+five-minute window, starting with the first attempt. Successes and failures
+consume the same budget. The server stores the counter in SQLite and returns
+HTTP 429 with `Retry-After` when the budget is exhausted. Cookies, usernames,
+source IPs, and forwarded headers cannot change the shared limit. Restarting the
+app preserves it when the same database is mounted.
+
+Anyone can exhaust the shared budget and briefly block coordinator login.
+The limit applies only to password verification. It leaves signed-in sessions
+alone and provides no general traffic filtering or protection across separate
+databases. Run one app replica with its local SQLite volume.

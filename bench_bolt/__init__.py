@@ -17,4 +17,8 @@ def create_app(test_config=None):
     def index():
         return render_template("index.html")
 
+    @app.get("/healthz")
+    def health():
+        return {"status": "ok"}
+
     return app
