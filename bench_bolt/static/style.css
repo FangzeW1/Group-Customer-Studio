@@ -1,0 +1,17 @@
+body {
+    margin: 0 auto;
+    max-width: 48rem;
+    padding: 1.5rem;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+header {
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 1rem;
+}
+
+header a {
+    color: inherit;
+    font-weight: 700;
+}
