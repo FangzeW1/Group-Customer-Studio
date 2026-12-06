@@ -61,6 +61,7 @@ same-status updates are rejected.
 | --- | --- |
 | `GET /login`, `POST /login` | Public coordinator login. POST requires a CSRF token and redirects to the landing page on success. |
 | `POST /logout` | Clears the browser session and redirects to the landing page. Requires a CSRF token. |
+| `GET /healthz` | Public HTTP liveness check returning only `{"status": "ok"}`. |
 | `GET /` | Implemented landing page. Templates can extend `base.html` and override the `title` and `content` blocks. |
 | `GET /inquiries/new` | Proposed staff intake form. Use `PREFERRED_DAY_LABEL` for the optional field. |
 | `POST /inquiries` | Proposed intake action. Pass the four intake fields to `create_inquiry`. Render field errors with HTTP 422 or redirect with HTTP 303 to the new detail page. |
@@ -103,5 +104,36 @@ that direct unauthorized requests cannot reach the handler.
 Sessions expire after eight hours and logout clears the browser cookie.
 The cookie is signed and has no server-side revocation record. A copied cookie
 can remain valid until expiry or rotation of the credentials or signing key.
-This phase covers a single coordinator account and does not include login
-rate limiting or production hosting.
+The single coordinator account shares a SQLite-backed login limit across
+clients. Tests that exercise login throttling should use an isolated database
+and can patch the clock in `bench_bolt.login_limit`. See [README.md](README.md)
+for deployment settings and rate-limit behavior.
+
+## Container verification and publishing
+
+To reproduce the CI smoke test locally with Docker running and the project
+dependencies installed:
+
+```sh
+python -m pytest
+docker build -t bench-bolt:local .
+python .github/scripts/smoke-image.py bench-bolt:local
+```
+
+The smoke script starts the built image in production mode with randomly
+generated synthetic credentials, a fresh named SQLite volume, and a port
+bound only to runner loopback. It checks the runtime UID, liveness response,
+login and session cookie, and rejection of direct unauthorized inquiry
+requests. A successful login leaves a SQLite login-attempt row that the test
+reads again after recreating the container with the original volume. The
+script removes its test container and volume. It passes credentials only as
+runtime environment variables. The build context excludes the smoke script
+and secret files.
+
+On `main` pushes, the workflow saves the tested image as a short-lived artifact
+and loads it into the publish job. That job alone has package-write permission.
+The preview and full SHA tags come from the same tested image.
+See [README.md](README.md) for public package setup, deployment verification,
+and rollback using `BENCH_BOLT_IMAGE`. The image smoke test exercises the
+application-level guard on inquiry paths. Workflow acceptance checks for the
+teammate pages remain separate.

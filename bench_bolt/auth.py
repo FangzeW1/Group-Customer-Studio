@@ -9,6 +9,8 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
+from .login_limit import reserve_login_attempt
+
 auth = Blueprint("auth", __name__)
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
 PASSWORD_HASH = re.compile(r"scrypt:32768:8:1\$[a-zA-Z0-9]{16,}\$[a-f0-9]{128}")
@@ -105,6 +107,12 @@ def login():
     if not password_hash:
         return render_template("login.html", login_available=False)
     if request.method == "POST":
+        retry_after = reserve_login_attempt()
+        if retry_after:
+            return render_template(
+                "login.html", login_available=True,
+                error="Too many login attempts. Wait a few minutes and try again.",
+            ), 429, {"Retry-After": str(retry_after)}
         password_ok = check_password_hash(password_hash, request.form.get("password", ""))
         username_ok = hmac.compare_digest(
             username.encode(), request.form.get("username", "").encode()

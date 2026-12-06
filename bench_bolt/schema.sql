@@ -7,3 +7,9 @@ CREATE TABLE IF NOT EXISTS inquiries (
     status TEXT NOT NULL DEFAULT 'Pending review'
         CHECK (status IN ('Pending review', 'Accepted', 'Declined', 'Completed'))
 );
+
+CREATE TABLE IF NOT EXISTS coordinator_login_limit (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    expires_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL
+);

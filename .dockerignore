@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!requirements.production.txt
+!bench_bolt/
+!bench_bolt/**/*.py
+!bench_bolt/schema.sql
+!bench_bolt/templates/
+!bench_bolt/templates/*.html
+!bench_bolt/static/
+!bench_bolt/static/*.css
