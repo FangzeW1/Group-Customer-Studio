@@ -151,6 +151,95 @@ contribution line. For this contribution: “I integrated the coordinator queue,
 detail, and status handoff with the intake form and added an automated request
 lifecycle, rejected-action, and restart check, with AI assistance.”
 
+## Improve and Hand Off
+
+Review 4 contribution: **JoshMathai with AI assistance**.
+
+- App: [Bench & Bolt team preview](https://bench-bolt.fwang-is373.lol/).
+  The integration and follow-up change in this branch need merge/redeployment;
+  another person can run the current code locally using the handoff below.
+- Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
+- Change/fix record: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6),
+  integrating the form from PR #5 with the queue/detail/status workflow.
+- Setup and one real peer task: [HANDOFF.md](HANDOFF.md).
+- Relevant tests: [coordinator and follow-up checks](tests/test_coordinator.py).
+- Verified code `9d217ea`: **109 tests passed locally and on GitHub**, plus
+  production image build/smoke verification. [Actual verification run](https://github.com/FangzeW1/Group-Customer-Studio/actions/runs/47731998552).
+
+### Working task and handoff
+
+Another person can clone this branch, install requirements in a virtual
+environment, and run the local preview with generated credentials and persistent
+synthetic SQLite data. [HANDOFF.md](HANDOFF.md) includes macOS/Linux/Windows
+commands, the expected customer task, restart instructions, and exact test
+commands. Keep this shared section available for the December 7 or December 10
+demo; the same setup and task can be reused.
+
+The task is to submit a fictional city-bike repair inquiry, find its saved ID,
+set/clear Needs follow-up while pending, accept and complete it, explain the
+saved status/next step, and find the same fields/status/flag after restart.
+The detail page is the handoff. It promises no appointment, completion date,
+payment, or external notification.
+
+### Reported problem, useful fix, and repeat result
+
+The intake teammate's reported redirect failure is recorded in
+[HANDOFF.md](HANDOFF.md#existing-reported-problem-fix-and-retry-state). Registering
+`inquiries.detail` on the shared Blueprint fixes that integration dependency.
+The actual form submission/redirect/queue test now passes. The original
+reporter's human repeat result has not been recorded.
+
+Inspection on December 6 found no separate GitHub issues and no comments or
+reviews on PR #5 or #6. Existing PRs and automated results are useful evidence;
+they do not establish a completed real peer issue/fix/retest cycle.
+
+| Real review requirement | Evidence/state |
+| --- | --- |
+| Peer issue: who tried the task, revision, steps, and observation | Pending; use [the peer-review template](.github/ISSUE_TEMPLATE/peer-review.md). |
+| Useful fix tied to that peer observation | Pending peer record. The separately reported integration fix is linked above. |
+| Same peer's retry and actual result | Pending; the automated passing test is not a human retry. |
+| Teammate who checked the fix and result | Pending. |
+
+### Simulated customer story check — separate from real review
+
+This is an **AI-assisted scope/evidence review of the fictional Maya Chen's
+written scenario**, not a real client interview, human peer review, or a
+completed student-led customer-mode acceptance conversation. It compares the
+requested outcomes with code revision `9d217ea` and its actual passing checks.
+
+| Written customer story/change | Evidence and remaining limit |
+| --- | --- |
+| BB-US-01 Intake | Valid form input saves a generated ID with Pending review; invalid input creates no record. Service boundary checks and the real HTTP form route pass. Human observation pending. |
+| BB-US-02 Review | Queue/detail show exact saved fields and creation order; a new app instance using the same SQLite store preserves them. The real peer's manual stop/start task is pending. |
+| BB-US-03 Decision | Pending review permits Accepted/Declined, Accepted permits Completed, and terminal or forbidden edits preserve the record. Direct requests are tested with authentication and CSRF. |
+| BB-US-04 Handoff | Detail and queue agree on status, with a status-specific next step and unconfirmed preferred-day label. The interface claims no booking, payment, or guaranteed date. Real peer comprehension remains unverified. |
+| Agreed Needs follow-up change | Defaults false; pending-only set/clear; visible read-only afterward; preserved through restart. Existing databases migrate without losing records. Team agreement was reported by JoshMathai; separate simulated-customer acceptance remains pending. |
+
+The automated evidence supports the written workflow expectations. Full human
+handoff usability, teammate cross-review, and deployed behavior after merge are
+still unverified. See the authoritative [customer notes](customer-kit/CUSTOMER-NOTES.md)
+for the distinction between discovery agreement, the reported change decision,
+implementation evidence, and final acceptance.
+
+### Contributions, checks, and remaining work
+
+| Contribution | Owner/evidence | Who checked it |
+| --- | --- | --- |
+| Foundation, authentication, deployment | FangzeW1 / Invisible; PRs #2–4 | Existing automated checks; named human cross-review pending. |
+| Inquiry form | jmb26243 / grape; PR #5 | Teammate-reported local attempt; integrated form checks pass. Human retry pending. |
+| Queue, detail, status and flag interface, migration, integration/handoff evidence | JoshMathai with AI assistance; PR #6 | 109 passing automated checks and image verification; separate human teammate check pending. |
+| Final peer review and workflow verification role | Ximena proposed in group discussion; confirmation/evidence pending | Pending. |
+
+Remaining work: merge and redeploy the tested integration; have a real peer run
+the handoff task; link their issue, a useful fix, and their repeat result; record
+the teammate checker; complete and record the separate simulated-customer
+acceptance conversation. Do not replace pending fields with invented results.
+
+Every teammate submits this section's same direct link with one personal
+contribution line. For this contribution: “I integrated and tested the repair
+inquiry queue, detail, status, and follow-up workflow and prepared reproducible
+setup and handoff instructions, with AI assistance.”
+
 ## Run locally
 
 From the repository root with Python 3.10 or later:

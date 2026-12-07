@@ -1,6 +1,6 @@
 # Bench & Bolt repair inquiry queue
 
-This specification is authoritative for the fictional IS218 Bench & Bolt project. Option A and the four stories reflect discovery between one participating student and simulated shop owner Maya Chen. Full team approval is pending. All acceptance checks are unverified. See the [discovery record](customer-kit/CUSTOMER-NOTES.md).
+This specification is authoritative for the fictional IS218 Bench & Bolt project. Option A and the four stories reflect discovery between one participating student and simulated shop owner Maya Chen. Full team approval is pending. Checks were unverified at discovery; current automated evidence is recorded in [Integrated Build](README.md#integrated-build) and [Improve and Hand Off](README.md#improve-and-hand-off). Real peer review and final customer acceptance remain separate. See the [discovery record](customer-kit/CUSTOMER-NOTES.md).
 
 ## Objective, users and options
 
