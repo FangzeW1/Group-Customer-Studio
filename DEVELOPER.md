@@ -23,6 +23,16 @@ The `inquiries` table and returned dictionaries have the same fields.
 | `preferred_day` | TEXT, nullable | Optional text of up to 40 characters. Omitted values are `NULL`, returned as `None`. |
 | `status` | TEXT NOT NULL | `Pending review`, `Accepted`, `Declined` or `Completed`. Defaults to `Pending review`. |
 
+Startup installs validation triggers on new and existing databases. They
+check all three text fields on inserts and updates that name any of those
+fields. Existing rows are preserved, and status-only updates can still change
+legacy rows with invalid text. The triggers use Python's whitespace set for
+the nonblank checks and measure the original text, including spaces.
+SQLite checks the stored value after applying TEXT affinity, which can
+convert a numeric SQL value to text. Descriptions and preferred-day values
+containing NUL are rejected because SQLite's text length stops at the first
+NUL.
+
 ## Shared Python functions
 
 Import `create_app` from `bench_bolt`. Call `create_app(test_config=None)`
