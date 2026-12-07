@@ -4,6 +4,37 @@ Bench & Bolt is a fictional repair-inquiry queue for IS218. See [SPEC.md](SPEC.m
 for the proposed workflow and [the integration guide](DEVELOPER.md) for the shared
 functions and route proposals.
 
+## Current Project Status
+
+- PRs #5 and #6 were integrated and merged through [PR #10](https://github.com/FangzeW1/Group-Customer-Studio/pull/10).
+- All 123 automated tests passed after integration.
+- The production image workflow successfully tested, built, and published the integrated image. [Workflow run 47753220781](https://github.com/FangzeW1/Group-Customer-Studio/actions/runs/47753220781)
+- The integrated application was deployed on December 7, 2026. [Live application](https://bench-bolt.fwang-is373.lol/)
+- Production container health, HTTPS, SQLite integrity, and the Needs follow-up migration were verified.
+- The production database and deployment configuration were backed up before the upgrade.
+- Independent teammate testing and final acceptance evidence are still being collected.
+
+## Team Contributions
+
+### FangzeW1 / Invisible — Foundation, Security, Integration, and Deployment
+
+- Established the Flask application foundation, shared service functions, and SQLite database.
+- Implemented coordinator authentication, session security, CSRF protection, and persistent login throttling.
+- Prepared the initial customer discovery notes and application specification.
+- Configured Docker, Gunicorn, Traefik HTTPS routing, and GitHub Actions image verification and publication.
+- Implemented database-level validation improvements in response to peer review. [Issue #7](https://github.com/FangzeW1/Group-Customer-Studio/issues/7)
+- Reviewed and manually retested the usability improvements. [Issue #8](https://github.com/FangzeW1/Group-Customer-Studio/issues/8)
+- Integrated teammates' branches, resolved a navigation conflict, and manually verified the complete inquiry lifecycle.
+- Created and merged [PR #10](https://github.com/FangzeW1/Group-Customer-Studio/pull/10) after all 123 automated tests passed.
+- Backed up the production database and configuration, deployed the verified image, and checked container health, HTTPS, and database migration.
+
+### grape — Inquiry Intake
+
+### JoshMathai — Coordinator Workflow
+
+### Ximena — Independent Testing and Verification
+
+
 ## First Working Slice
 
 Part 3 provides the coordinator inquiry queue, saved detail pages, permitted
@@ -11,22 +42,19 @@ status actions, and status-specific next steps. See the [Part 3 handoff](PART3.m
 for a local preview, integration instructions, a design-pattern explanation,
 and a real classmate task.
 
-- App: [team development preview](https://bench-bolt.fwang-is373.lol/).
-  The Part 2/3 integration in [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6) needs merging and redeployment.
 - Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
 - Relevant checks: [coordinator route tests](tests/test_coordinator.py);
   run `python -m pytest` after installing dependencies.
-- This branch includes the teammate's Part 2 form from PR #5; its
+- The integrated application includes the teammate's Part 2 form from PR #5. Its
   `inquiries.detail` redirect opens Part 3's saved detail page.
-- Still required for the shared checkpoint: merge and redeploy the integration,
-  perform a human trial of valid/invalid submissions and restart, record teammate ownership
+- Still required for the shared checkpoint: perform a human trial of valid/invalid submissions and restart, record teammate ownership
   and cross-review, and record an actual classmate trial. The repository's
   fictional customer input is simulated. See [PART3.md](PART3.md).
 
-Once the team merges and completes that evidence, use the direct link to this
+Once the team completes that evidence, use the direct link to this
 **First Working Slice** heading as the shared submission link.
 
-Local automated verification: **109 tests passed** with Python 3.11.5. A valid
+First Working Slice verification: **109 tests passed locally** with Python 3.11.5. A valid
 synthetic HTTP submission redirects to its saved detail, appears in the queue,
 and remains after a fresh app instance uses the same SQLite file. Invalid
 submissions return 422 without saving. Coordinator permissions, CSRF, allowed
@@ -54,9 +82,6 @@ Review 3 contribution: **JoshMathai with AI assistance**. This section follows
 one synthetic city-bike inquiry through the integrated Part 2 form and Part 3
 queue, detail, status, and handoff views.
 
-- App: [Bench & Bolt development preview](https://bench-bolt.fwang-is373.lol/).
-  This branch's integration still needs team merge and redeployment; the
-  automated evidence below checks this branch, not the live deployment.
 - Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
 - Change and integration record: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6),
   including the teammate's existing form from PR #5.
