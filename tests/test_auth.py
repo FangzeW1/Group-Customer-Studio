@@ -32,12 +32,12 @@ def app(tmp_path, password_hash):
         calls.append(kwargs)
         return "Private inquiry probe"
 
-    app.add_url_rule("/inquiries", "queue_probe", probe, methods=["GET", "POST"])
-    app.add_url_rule("/inquiries/<int:inquiry_id>", "detail_probe", probe)
+    app.add_url_rule("/inquiries/_auth-probe", "queue_probe", probe, methods=["GET", "POST"])
+    app.add_url_rule("/inquiries/_auth-probe/<int:inquiry_id>", "detail_probe", probe)
     app.add_url_rule(
-        "/inquiries/<int:inquiry_id>/status", "status_probe", probe, methods=["POST"]
+        "/inquiries/_auth-probe/<int:inquiry_id>/status", "status_probe", probe, methods=["POST"]
     )
-    app.add_url_rule("/inquiries/future/nested", "future_probe", probe, methods=["PATCH"])
+    app.add_url_rule("/inquiries/_auth-probe/future/nested", "future_probe", probe, methods=["PATCH"])
     app.add_url_rule("/inquiries-public", "public_probe", lambda: "Public probe")
     return app
 
@@ -65,26 +65,26 @@ def test_public_pages_and_login_logout(app):
     assert "; Secure" not in cookie
     assert CREDENTIALS["password"] not in cookie
 
-    response = client.get("/inquiries/12")
+    response = client.get("/inquiries/_auth-probe/12")
     assert response.data == b"Private inquiry probe"
     assert response.cache_control.no_store
     assert client.get("/logout").status_code == 405
     assert client.post("/logout").status_code == 400
-    assert client.get("/inquiries").status_code == 200
+    assert client.get("/inquiries/_auth-probe").status_code == 200
 
     token = token_from(client.get("/"))
     assert token != old_token
     assert client.post("/logout", data={"csrf_token": token}).status_code == 303
-    assert client.get("/inquiries").location == "/login"
+    assert client.get("/inquiries/_auth-probe").location == "/login"
 
 
 @pytest.mark.parametrize(("method", "path", "status"), [
-    ("GET", "/inquiries", 302),
-    ("GET", "/inquiries/12", 302),
-    ("HEAD", "/inquiries/12", 302),
-    ("POST", "/inquiries", 403),
-    ("POST", "/inquiries/12/status", 403),
-    ("PATCH", "/inquiries/future/nested", 403),
+    ("GET", "/inquiries/_auth-probe", 302),
+    ("GET", "/inquiries/_auth-probe/12", 302),
+    ("HEAD", "/inquiries/_auth-probe/12", 302),
+    ("POST", "/inquiries/_auth-probe", 403),
+    ("POST", "/inquiries/_auth-probe/12/status", 403),
+    ("PATCH", "/inquiries/_auth-probe/future/nested", 403),
 ])
 def test_unauthorized_direct_requests(app, method, path, status):
     client = app.test_client()
@@ -98,9 +98,9 @@ def test_unauthorized_direct_requests(app, method, path, status):
 
 
 @pytest.mark.parametrize(("method", "path"), [
-    ("POST", "/inquiries"),
-    ("POST", "/inquiries/12/status"),
-    ("PATCH", "/inquiries/future/nested"),
+    ("POST", "/inquiries/_auth-probe"),
+    ("POST", "/inquiries/_auth-probe/12/status"),
+    ("PATCH", "/inquiries/_auth-probe/future/nested"),
 ])
 def test_authenticated_writes_require_current_csrf_token(app, method, path):
     client = app.test_client()
@@ -128,7 +128,7 @@ def test_login_rejects_missing_and_forged_csrf_tokens(app):
         response = client.post("/login", data=data)
         assert response.status_code == 400
         assert b"Invalid form token" in response.data
-    assert client.get("/inquiries").location == "/login"
+    assert client.get("/inquiries/_auth-probe").location == "/login"
 
 
 @pytest.mark.parametrize("wrong_field", ["username", "password"])
@@ -140,7 +140,7 @@ def test_bad_credentials_show_same_generic_error(app, wrong_field):
     })
     assert response.status_code == 400
     assert b"Invalid username or password." in response.data
-    assert client.get("/inquiries").location == "/login"
+    assert client.get("/inquiries/_auth-probe").location == "/login"
 
 
 def test_environment_configures_secure_production_session(monkeypatch, tmp_path, password_hash):
@@ -188,5 +188,5 @@ def test_development_with_no_credentials_denies_login_and_inquiry_access(tmp_pat
     client = app.test_client()
     assert b"Coordinator login is unavailable." in client.get("/login").data
     assert client.post("/login", data=CREDENTIALS).status_code == 400
-    assert client.get("/inquiries").location == "/login"
+    assert client.get("/inquiries/_auth-probe").location == "/login"
 

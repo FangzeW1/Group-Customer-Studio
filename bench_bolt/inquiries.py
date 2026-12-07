@@ -30,6 +30,10 @@ class InvalidTransitionError(ValueError):
     pass
 
 
+class FollowUpNotAllowedError(ValueError):
+    pass
+
+
 def create_inquiry(
     *, rider_label=None, bike_type=None, problem_description=None, preferred_day=None
 ):
@@ -64,12 +68,38 @@ def get_inquiry(inquiry_id):
     row = get_db().execute(
         "SELECT * FROM inquiries WHERE id = ?", (inquiry_id,)
     ).fetchone()
-    return dict(row) if row is not None else None
+    return _inquiry_record(row) if row is not None else None
 
 
 def list_inquiries():
     rows = get_db().execute("SELECT * FROM inquiries ORDER BY id")
-    return [dict(row) for row in rows]
+    return [_inquiry_record(row) for row in rows]
+
+
+def _inquiry_record(row):
+    inquiry = dict(row)
+    inquiry["needs_follow_up"] = bool(inquiry["needs_follow_up"])
+    return inquiry
+
+
+def set_follow_up(inquiry_id, needs_follow_up):
+    """Set a separate flag only while the latest stored status is pending."""
+    db = get_db()
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        inquiry = get_inquiry(inquiry_id)
+        if inquiry is None:
+            raise InquiryNotFoundError(f"Inquiry {inquiry_id} was not found.")
+        if inquiry["status"] != PENDING_REVIEW:
+            raise FollowUpNotAllowedError("Follow-up can only change while Pending review.")
+        if type(needs_follow_up) is not bool:
+            raise InquiryValidationError({"needs_follow_up": "Choose Yes or No for follow-up."})
+        db.execute(
+            "UPDATE inquiries SET needs_follow_up = ? WHERE id = ?",
+            (needs_follow_up, inquiry_id),
+        )
+        inquiry["needs_follow_up"] = needs_follow_up
+        return inquiry
 
 
 def update_status(inquiry_id, new_status):

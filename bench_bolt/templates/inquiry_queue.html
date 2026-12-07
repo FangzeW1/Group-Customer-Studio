@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_inquiry_ui.html" import status_badge, saved_fields %}
+{% block title %}Inquiry queue | Bench &amp; Bolt{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">Coordinator workspace</p>
+    <h1>Inquiry queue</h1>
+    <p class="muted">{{ inquiries|length }} {% if inquiries|length == 1 %}inquiry{% else %}inquiries{% endif %} · Oldest first</p>
+</div>
+{% if inquiries %}
+<ol class="inquiry-list" aria-label="Inquiries in creation order">
+    {% for inquiry in inquiries %}
+    <li>
+        <article class="panel" aria-labelledby="inquiry-{{ inquiry.id }}">
+            <div class="panel-heading">
+                <h2 id="inquiry-{{ inquiry.id }}"><a href="{{ url_for('inquiries.detail', inquiry_id=inquiry.id) }}">Inquiry #{{ inquiry.id }}</a></h2>
+                {{ status_badge(inquiry.status) }}
+            </div>
+            {{ saved_fields(inquiry, preferred_day_label) }}
+            <a class="detail-link" href="{{ url_for('inquiries.detail', inquiry_id=inquiry.id) }}">View inquiry #{{ inquiry.id }} <span aria-hidden="true">→</span></a>
+        </article>
+    </li>
+    {% endfor %}
+</ol>
+{% else %}
+<section class="panel empty-state" aria-labelledby="empty-heading">
+    <h2 id="empty-heading">No inquiries yet</h2>
+    <p>Saved repair inquiries will appear here in the order they were received.</p>
+</section>
+{% endif %}
+{% endblock %}
