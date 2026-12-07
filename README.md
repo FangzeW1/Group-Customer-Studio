@@ -12,11 +12,11 @@ for a local preview, integration instructions, a design-pattern explanation,
 and a real classmate task.
 
 - App: [team development preview](https://bench-bolt.fwang-is373.lol/).
-  Part 2/3 integration is local and still needs merging and redeployment.
+  The Part 2/3 integration on `codex/part3-inquiry-queue` needs merging and redeployment.
 - Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
 - Relevant checks: [coordinator route tests](tests/test_coordinator.py);
   run `python -m pytest` after installing dependencies.
-- Local integration includes the teammate's Part 2 form from PR #5; its
+- This branch includes the teammate's Part 2 form from PR #5; its
   `inquiries.detail` redirect opens Part 3's saved detail page.
 - Still required for the shared checkpoint: merge and redeploy the integration,
   perform a human trial of valid/invalid submissions and restart, record teammate ownership
@@ -25,6 +25,28 @@ and a real classmate task.
 
 Once the team merges and completes that evidence, use the direct link to this
 **First Working Slice** heading as the shared submission link.
+
+Local automated verification: **93 tests passed** with Python 3.11.5. A valid
+synthetic HTTP submission redirects to its saved detail, appears in the queue,
+and remains after a fresh app instance uses the same SQLite file. Invalid
+submissions return 422 without saving. Coordinator permissions, CSRF, allowed
+and rejected status changes, exact saved values, and creation order are checked.
+
+The small design pattern is a service layer: HTTP views call the shared inquiry
+functions for storage and status rules. Queue and detail reuse a saved-fields
+template macro so their displayed values and labels agree.
+
+| Contribution | Owner from team discussion | Human cross-review |
+| --- | --- | --- |
+| Foundation, authentication, deployment | Invisible | Pending team record |
+| Intake form (PR #5) | grape | Pending team record |
+| Queue, detail, status interface, integration checks | JoshMathai (this branch) | Pending team record |
+| Workflow verification and final test evidence | Ximena proposed; team confirmation pending | Pending team record |
+
+Real classmate trial: **pending**. Record the classmate's name, task attempted,
+observed result, resulting change (or no change), and retest here. The task is
+in [PART3.md](PART3.md#verification-and-classmate-task). Simulated customer
+input is labeled in [the discovery notes](customer-kit/CUSTOMER-NOTES.md).
 
 ## Run locally
 

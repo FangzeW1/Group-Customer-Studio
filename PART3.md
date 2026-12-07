@@ -140,5 +140,6 @@ Assign and record each teammate's work and human cross-reviewer. Complete
 the real classmate task, confirm the team's scope, and add the deployed app
 and relevant GitHub issue/test link to the README's First Working Slice
 section. Every teammate should submit that shared section's direct URL and
-their own accurate contribution line. This local implementation has not
-been pushed, deployed, or tested by a real classmate.
+their own accurate contribution line. The implementation is prepared on
+`codex/part3-inquiry-queue` for GitHub review. It has not been deployed or
+tested by a real classmate.
