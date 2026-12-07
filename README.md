@@ -34,10 +34,8 @@ functions and route proposals.
 
 ### Ximena — Independent Testing and Verification
 
-Ximena's contribution was an AI-assisted verification pass on integrated revision
-`8b7292d`, using a local Flask server and a fresh SQLite database. The existing
-suite passed all 123 tests with `python -m pytest -q`. The browser rehearsal
-used fictional rider data and produced these results.
+Verification pass on integrated revision `8b7292d`, using a local Flask server and a fresh SQLite database. The existing
+suite passed all 123 tests with `python -m pytest -q`. The browser rehearsal used fictional rider data and produced these results.
 
 | Check | Observed result |
 | --- | --- |
@@ -46,8 +44,6 @@ used fictional rider data and produced these results.
 | Reject invalid input | A second request with a spaces-only description returned HTTP 422 and did not appear in the queue. |
 | Restart with the same database | After stopping and restarting the local Flask server, the original detail still showed the same inquiry ID, rider, bike problem, preferred day, Completed status, and saved follow-up flag. |
 
-Contribution line: “I documented an AI-assisted local browser check of valid and
-invalid repair requests, status updates, and persistence after a restart.”
 
 
 ## First Working Slice
