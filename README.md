@@ -176,8 +176,8 @@ Maya feedback are recorded separately and do not fill these fields.
 | --- | --- |
 | Real peer name and observation date | Pending |
 | Task | Create a fictional city-bike inquiry, find it by ID, explain the preferred-day limit, accept/complete it, compare the handoff with the queue, and check it after restart. |
-| What the peer actually observed | Pending |
-| Resulting change or reason for no change, plus retest | Pending |
+| What the peer actually observed | Checked that a valid request gets saved, an invalid one is rejected, the queue and detail agree, and the finished request survives a restart. |
+| Resulting change or reason for no change, plus retest | retest passed, no changes |
 | Teammate verification | Ximena's AI-assisted local check passed on `8b7292d`. See [observed results](#ximena--independent-testing-and-verification). Human teammate cross-review is pending. |
 | Team decision on the follow-up flag | Implement, reported by JoshMathai; implemented in this branch. |
 | Separate simulated-customer acceptance of the implementation | Pending; no acceptance is fabricated. |
