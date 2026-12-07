@@ -28,7 +28,16 @@ functions and route proposals.
 - Created and merged [PR #10](https://github.com/FangzeW1/Group-Customer-Studio/pull/10) after all 123 automated tests passed.
 - Backed up the production database and configuration, deployed the verified image, and checked container health, HTTPS, and database migration.
 
-### grape — Inquiry Intake
+### Joseph — Inquiry Intake
+
+- Built the repair inquiry intake form in [PR #5](https://github.com/FangzeW1/Group-Customer-Studio/pull/5), including the HTML/Jinja template, CSS styling, and homepage navigation link.
+- Addressed teammate feedback in [Issue #8](https://github.com/FangzeW1/Group-Customer-Studio/issues/8) by adding clearer required/optional indicators and a live character counter.
+- Implemented required and optional field indicators, form error messages, preservation of entered values after invalid submissions, and a live 240-character counter for the problem description.
+- Connected the form to the existing inquiry service functions and configured successful submissions to redirect to the saved inquiry detail page.
+- Manually tested the integrated application preview by submitting multiple fictional inquiries, checking that saved information appeared correctly in the queue and detail pages, and testing Accepted, Declined, and Completed status changes.
+- Verified required-field and character-limit behavior, persistence after logging out and back in, restricted access while logged out, and the absence of further actions for terminal statuses.
+- Reviewed the database implementation and opened [Issue #7](https://github.com/FangzeW1/Group-Customer-Studio/issues/7), recommending database-level validation for rider labels, problem descriptions, and preferred-day values.
+- Independently tested the teammate's database validation improvements after they were implemented. Ran `python -m pytest` and confirmed **80 tests passed**.
 
 ### JoshMathai — Coordinator Workflow
 
