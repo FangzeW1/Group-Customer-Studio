@@ -1,10 +1,15 @@
 {% extends "base.html" %}
+
 {% block content %}
 <h1>Repair inquiries</h1>
 <p>Review saved repair requests and keep track of the shop's next step.</p>
+
 {% if coordinator_signed_in() %}
-<a class="button" href="{{ url_for('inquiries.queue') }}">Open inquiry queue</a>
+<p>
+    <a class="button" href="{{ url_for('inquiries.new') }}">Create a New Repair Inquiry</a>
+    <a class="button" href="{{ url_for('inquiries.queue') }}">Open inquiry queue</a>
+</p>
 {% else %}
-<p>Sign in as the coordinator to open the inquiry queue.</p>
+<p>Sign in as the coordinator to create and manage repair inquiries.</p>
 {% endif %}
 {% endblock %}

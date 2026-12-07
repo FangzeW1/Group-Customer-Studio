@@ -188,3 +188,19 @@ button:hover, .button:hover { background: #103d2d; }
     font-size: 0.9rem;
     font-weight: 600;
 }
+
+/* Required and optional field indicators */
+
+.field-requirement {
+    color: #777;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+/* Live character counter */
+
+#character-counter {
+    color: #777;
+    font-size: 0.85rem;
+    text-align: right;
+}
