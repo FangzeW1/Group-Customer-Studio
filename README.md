@@ -4,6 +4,242 @@ Bench & Bolt is a fictional repair-inquiry queue for IS218. See [SPEC.md](SPEC.m
 for the proposed workflow and [the integration guide](DEVELOPER.md) for the shared
 functions and route proposals.
 
+## First Working Slice
+
+Part 3 provides the coordinator inquiry queue, saved detail pages, permitted
+status actions, and status-specific next steps. See the [Part 3 handoff](PART3.md)
+for a local preview, integration instructions, a design-pattern explanation,
+and a real classmate task.
+
+- App: [team development preview](https://bench-bolt.fwang-is373.lol/).
+  The Part 2/3 integration in [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6) needs merging and redeployment.
+- Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
+- Relevant checks: [coordinator route tests](tests/test_coordinator.py);
+  run `python -m pytest` after installing dependencies.
+- This branch includes the teammate's Part 2 form from PR #5; its
+  `inquiries.detail` redirect opens Part 3's saved detail page.
+- Still required for the shared checkpoint: merge and redeploy the integration,
+  perform a human trial of valid/invalid submissions and restart, record teammate ownership
+  and cross-review, and record an actual classmate trial. The repository's
+  fictional customer input is simulated. See [PART3.md](PART3.md).
+
+Once the team merges and completes that evidence, use the direct link to this
+**First Working Slice** heading as the shared submission link.
+
+Local automated verification: **109 tests passed** with Python 3.11.5. A valid
+synthetic HTTP submission redirects to its saved detail, appears in the queue,
+and remains after a fresh app instance uses the same SQLite file. Invalid
+submissions return 422 without saving. Coordinator permissions, CSRF, allowed
+and rejected status changes, exact saved values, and creation order are checked.
+
+The small design pattern is a service layer: HTTP views call the shared inquiry
+functions for storage and status rules. Queue and detail reuse a saved-fields
+template macro so their displayed values and labels agree.
+
+| Contribution | Owner from team discussion | Human cross-review |
+| --- | --- | --- |
+| Foundation, authentication, deployment | Invisible | Pending team record |
+| Intake form (PR #5) | grape | Pending team record |
+| Queue, detail, status interface, integration checks | JoshMathai with AI assistance | Pending team record |
+| Workflow verification and final test evidence | Ximena proposed; team confirmation pending | Pending team record |
+
+Real classmate trial: **pending**. Record the classmate's name, task attempted,
+observed result, resulting change (or no change), and retest here. The task is
+in [PART3.md](PART3.md#verification-and-classmate-task). Simulated customer
+input is labeled in [the discovery notes](customer-kit/CUSTOMER-NOTES.md).
+
+## Integrated Build
+
+Review 3 contribution: **JoshMathai with AI assistance**. This section follows
+one synthetic city-bike inquiry through the integrated Part 2 form and Part 3
+queue, detail, status, and handoff views.
+
+- App: [Bench & Bolt development preview](https://bench-bolt.fwang-is373.lol/).
+  This branch's integration still needs team merge and redeployment; the
+  automated evidence below checks this branch, not the live deployment.
+- Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
+- Change and integration record: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6),
+  including the teammate's existing form from PR #5.
+- Relevant test: [test_review3_request_lifecycle_and_handoff_survive_restart](tests/test_coordinator.py).
+
+**Verified result, December 6, 2026:** code revision `9d217ea` passed **109
+tests locally** and **109 tests on GitHub Actions**. The same GitHub run also
+passed the production image build and smoke test. [Verification run](https://github.com/FangzeW1/Group-Customer-Studio/actions/runs/47731998552).
+Every workflow step in the table below is asserted by the lifecycle test; the
+additional flag/migration checks passed in the same suite. These results do
+not stand in for a real peer trial or teammate cross-review.
+
+### One request through the agreed workflow
+
+Reproduce the integrated check from the repository root after installing the
+dependencies in [Run locally](#run-locally):
+
+```sh
+python -m pytest tests/test_coordinator.py::test_review3_request_lifecycle_and_handoff_survive_restart -q
+python -m pytest -q
+```
+
+The test submits **Synthetic Integrated Rider**, a `city` bike, the problem
+“Rear brake squeaks when stopping.” and preferred day “Monday afternoon.” It
+uses an authenticated Flask HTTP test client, real temporary SQLite storage,
+and the actual form/status routes. No customer contact information is used.
+
+| Step | Checked behavior |
+| --- | --- |
+| Store | Valid form POST returns 303 to the generated inquiry ID; all fields are saved with Pending review. |
+| Queue and detail | Both display the same ID, exact saved fields, and Pending review status. |
+| Follow-up change | Needs follow-up defaults to No; a pending inquiry can be marked Yes. Queue and detail agree. |
+| Rejected action | A direct attempt to change Pending review to Completed returns 409; every saved field and status remains unchanged. |
+| Accept | Pending review becomes Accepted; queue and detail agree and explain the next step without reserving a time or charging anything. |
+| Complete and hand off | Accepted becomes Completed; detail says staff recorded that the repair is finished. The inquiry is closed and has no status buttons. |
+| Restart | A fresh application instance using the same SQLite file preserves the ID, exact fields, queue order, Completed status, and saved follow-up flag; queue/detail still agree. |
+| Terminal protection | Trying to accept the Completed inquiry returns 409 and preserves the saved record. |
+| Follow-up protection | Clearing the saved flag after completion returns 409 and preserves the record. The flag remains visible without an edit button. |
+
+The detail page is the handoff artifact: it shows saved status and its next
+step for the coordinator to communicate. It does not send an external message,
+confirm an appointment, promise a completion date, or collect payment. Restart
+evidence here is a new application instance against the same store; a human
+stop/start trial of the deployed server remains separate.
+
+### Simulated customer's one change
+
+The [fictional Bench & Bolt scenario](customer-kit/scenarios/repair-shop.md)
+defines one change: **Needs follow-up**, a boolean flag separate from status.
+If agreed, it defaults false, can be set/cleared only while Pending review,
+remains visible but read-only afterward, survives restart, and agrees in the
+queue and detail.
+
+**Decision: implement.** JoshMathai reported that the team agreed to implement
+the change. This is recorded in the [shared customer notes](customer-kit/CUSTOMER-NOTES.md#change-request-needs-follow-up),
+separately from any simulated-customer acceptance or real peer observations.
+The finishing-week date is still unconfirmed in those notes.
+
+Impact and implementation: one stored boolean, an additive migration for
+existing SQLite files, a service operation and authenticated/CSRF-protected
+`POST /inquiries/<id>/follow-up`, and shared queue/detail display. The default
+is false. Only Pending review permits changing it; later statuses retain the
+flag read-only. Existing status transitions and intake fields are unchanged,
+and the feature sends no automatic messages. Invalid flag input returns 422,
+a forbidden flag change returns 409, and neither changes the stored record.
+Migration is automatic at app startup and preserves existing fields, IDs,
+statuses, creation order, and the login-attempt table. Follow the existing
+database backup instructions before a deployment upgrade.
+
+Additional tests exercise default/set/clear, persistence, both flag values in
+Accepted/Declined/Completed, stale pages, permissions, CSRF, invalid input,
+missing IDs, legacy-store migration, repeated startup, and the database boolean
+constraint. See the follow-up tests in [test_coordinator.py](tests/test_coordinator.py).
+
+### Real peer observations and teammate check
+
+These are human checks and remain **pending**. Automated checks and simulated
+Maya feedback are recorded separately and do not fill these fields.
+
+| Evidence to record | Current state |
+| --- | --- |
+| Real peer name and observation date | Pending |
+| Task | Create a fictional city-bike inquiry, find it by ID, explain the preferred-day limit, accept/complete it, compare the handoff with the queue, and check it after restart. |
+| What the peer actually observed | Pending |
+| Resulting change or reason for no change, plus retest | Pending |
+| Teammate checker, revision checked, and actual result | Pending |
+| Team decision on the follow-up flag | Implement, reported by JoshMathai; implemented in this branch. |
+| Separate simulated-customer acceptance of the implementation | Pending; no acceptance is fabricated. |
+
+Each teammate submits this section's same direct link with their own accurate
+contribution line. For this contribution: “I integrated the coordinator queue,
+detail, and status handoff with the intake form and added an automated request
+lifecycle, rejected-action, and restart check, with AI assistance.”
+
+## Improve and Hand Off
+
+Review 4 contribution: **JoshMathai with AI assistance**.
+
+- App: [Bench & Bolt team preview](https://bench-bolt.fwang-is373.lol/).
+  The integration and follow-up change in this branch need merge/redeployment;
+  another person can run the current code locally using the handoff below.
+- Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
+- Change/fix record: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6),
+  integrating the form from PR #5 with the queue/detail/status workflow.
+- Setup and one real peer task: [HANDOFF.md](HANDOFF.md).
+- Relevant tests: [coordinator and follow-up checks](tests/test_coordinator.py).
+- Verified code `9d217ea`: **109 tests passed locally and on GitHub**, plus
+  production image build/smoke verification. [Actual verification run](https://github.com/FangzeW1/Group-Customer-Studio/actions/runs/47731998552).
+
+### Working task and handoff
+
+Another person can clone this branch, install requirements in a virtual
+environment, and run the local preview with generated credentials and persistent
+synthetic SQLite data. [HANDOFF.md](HANDOFF.md) includes macOS/Linux/Windows
+commands, the expected customer task, restart instructions, and exact test
+commands. Keep this shared section available for the December 7 or December 10
+demo; the same setup and task can be reused.
+
+The task is to submit a fictional city-bike repair inquiry, find its saved ID,
+set/clear Needs follow-up while pending, accept and complete it, explain the
+saved status/next step, and find the same fields/status/flag after restart.
+The detail page is the handoff. It promises no appointment, completion date,
+payment, or external notification.
+
+### Reported problem, useful fix, and repeat result
+
+The intake teammate's reported redirect failure is recorded in
+[HANDOFF.md](HANDOFF.md#existing-reported-problem-fix-and-retry-state). Registering
+`inquiries.detail` on the shared Blueprint fixes that integration dependency.
+The actual form submission/redirect/queue test now passes. The original
+reporter's human repeat result has not been recorded.
+
+Inspection on December 6 found no separate GitHub issues and no comments or
+reviews on PR #5 or #6. Existing PRs and automated results are useful evidence;
+they do not establish a completed real peer issue/fix/retest cycle.
+
+| Real review requirement | Evidence/state |
+| --- | --- |
+| Peer issue: who tried the task, revision, steps, and observation | Pending; use [the peer-review template](.github/ISSUE_TEMPLATE/peer-review.md). |
+| Useful fix tied to that peer observation | Pending peer record. The separately reported integration fix is linked above. |
+| Same peer's retry and actual result | Pending; the automated passing test is not a human retry. |
+| Teammate who checked the fix and result | Pending. |
+
+### Simulated customer story check — separate from real review
+
+This is an **AI-assisted scope/evidence review of the fictional Maya Chen's
+written scenario**, not a real client interview, human peer review, or a
+completed student-led customer-mode acceptance conversation. It compares the
+requested outcomes with code revision `9d217ea` and its actual passing checks.
+
+| Written customer story/change | Evidence and remaining limit |
+| --- | --- |
+| BB-US-01 Intake | Valid form input saves a generated ID with Pending review; invalid input creates no record. Service boundary checks and the real HTTP form route pass. Human observation pending. |
+| BB-US-02 Review | Queue/detail show exact saved fields and creation order; a new app instance using the same SQLite store preserves them. The real peer's manual stop/start task is pending. |
+| BB-US-03 Decision | Pending review permits Accepted/Declined, Accepted permits Completed, and terminal or forbidden edits preserve the record. Direct requests are tested with authentication and CSRF. |
+| BB-US-04 Handoff | Detail and queue agree on status, with a status-specific next step and unconfirmed preferred-day label. The interface claims no booking, payment, or guaranteed date. Real peer comprehension remains unverified. |
+| Agreed Needs follow-up change | Defaults false; pending-only set/clear; visible read-only afterward; preserved through restart. Existing databases migrate without losing records. Team agreement was reported by JoshMathai; separate simulated-customer acceptance remains pending. |
+
+The automated evidence supports the written workflow expectations. Full human
+handoff usability, teammate cross-review, and deployed behavior after merge are
+still unverified. See the authoritative [customer notes](customer-kit/CUSTOMER-NOTES.md)
+for the distinction between discovery agreement, the reported change decision,
+implementation evidence, and final acceptance.
+
+### Contributions, checks, and remaining work
+
+| Contribution | Owner/evidence | Who checked it |
+| --- | --- | --- |
+| Foundation, authentication, deployment | FangzeW1 / Invisible; PRs #2–4 | Existing automated checks; named human cross-review pending. |
+| Inquiry form | jmb26243 / grape; PR #5 | Teammate-reported local attempt; integrated form checks pass. Human retry pending. |
+| Queue, detail, status and flag interface, migration, integration/handoff evidence | JoshMathai with AI assistance; PR #6 | 109 passing automated checks and image verification; separate human teammate check pending. |
+| Final peer review and workflow verification role | Ximena proposed in group discussion; confirmation/evidence pending | Pending. |
+
+Remaining work: merge and redeploy the tested integration; have a real peer run
+the handoff task; link their issue, a useful fix, and their repeat result; record
+the teammate checker; complete and record the separate simulated-customer
+acceptance conversation. Do not replace pending fields with invented results.
+
+Every teammate submits this section's same direct link with one personal
+contribution line. For this contribution: “I integrated and tested the repair
+inquiry queue, detail, status, and follow-up workflow and prepared reproducible
+setup and handoff instructions, with AI assistance.”
+
 ## Run locally
 
 From the repository root with Python 3.10 or later:

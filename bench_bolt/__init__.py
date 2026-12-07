@@ -3,6 +3,7 @@ from pathlib import Path
 from flask import Flask, render_template
 
 from . import auth, db
+from .coordinator import inquiries
 
 
 def create_app(test_config=None):
@@ -12,6 +13,7 @@ def create_app(test_config=None):
 
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     db.init_app(app)
+    app.register_blueprint(inquiries)
 
     @app.get("/")
     def index():

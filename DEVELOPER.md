@@ -22,6 +22,7 @@ The `inquiries` table and returned dictionaries have the same fields.
 | `problem_description` | TEXT NOT NULL | Nonblank text of 1–240 characters. |
 | `preferred_day` | TEXT, nullable | Optional text of up to 40 characters. Omitted values are `NULL`, returned as `None`. |
 | `status` | TEXT NOT NULL | `Pending review`, `Accepted`, `Declined` or `Completed`. Defaults to `Pending review`. |
+| `needs_follow_up` | INTEGER NOT NULL, constrained to 0 or 1 | Defaults to false; returned as a Python boolean. Separate from status. |
 
 Startup installs validation triggers on new and existing databases. They
 check all three text fields on inserts and updates that name any of those
@@ -50,6 +51,7 @@ Call them from a Flask request or inside `with app.app_context():`.
 | `get_inquiry(inquiry_id)` | Integer inquiry ID. | Returns a record dictionary or `None` if the ID is absent. |
 | `list_inquiries()` | None. | Returns a list of record dictionaries, oldest first. An empty store returns an empty list. |
 | `update_status(inquiry_id, new_status)` | Integer inquiry ID and exact status string. | Returns the updated record dictionary. Raises `InquiryNotFoundError` for a missing ID or `InvalidTransitionError` for a forbidden or unknown status. Rejected changes leave the record unchanged. |
+| `set_follow_up(inquiry_id, needs_follow_up)` | Integer inquiry ID and a Python boolean. | Returns the saved record. Missing ID raises `InquiryNotFoundError`; non-pending raises `FollowUpNotAllowedError`; a non-boolean raises `InquiryValidationError`. Rejected writes leave the record unchanged. |
 
 These functions preserve submitted text, including leading and trailing spaces.
 Required free-text fields must contain a non-whitespace character. Synthetic
@@ -73,11 +75,17 @@ same-status updates are rejected.
 | `POST /logout` | Clears the browser session and redirects to the landing page. Requires a CSRF token. |
 | `GET /healthz` | Public HTTP liveness check returning only `{"status": "ok"}`. |
 | `GET /` | Implemented landing page. Templates can extend `base.html` and override the `title` and `content` blocks. |
-| `GET /inquiries/new` | Proposed staff intake form. Use `PREFERRED_DAY_LABEL` for the optional field. |
-| `POST /inquiries` | Proposed intake action. Pass the four intake fields to `create_inquiry`. Render field errors with HTTP 422 or redirect with HTTP 303 to the new detail page. |
-| `GET /inquiries` | Proposed queue. Call `list_inquiries` to display records in creation order. |
-| `GET /inquiries/<int:inquiry_id>` | Proposed detail and intake confirmation. Call `get_inquiry`, return 404 for a missing ID and show the saved status with its next step from the spec. |
-| `POST /inquiries/<int:inquiry_id>/status` | Proposed status action. Pass the ID and submitted `status` to `update_status`. Return 404 for a missing ID or 409 for a rejected transition. Redirect with HTTP 303 to detail on success. |
+| `GET /inquiries/new` | Teammate's staff intake form (`inquiries.new`), integrated from PR #5. Uses `PREFERRED_DAY_LABEL`. |
+| `POST /inquiries` | Teammate's intake action (`inquiries.create`). Uses `create_inquiry`, renders field errors with HTTP 422, or redirects with HTTP 303 to `inquiries.detail`. |
+| `GET /inquiries` | Implemented queue (`inquiries.queue`). Uses `list_inquiries` to display records in creation order. |
+| `GET /inquiries/<int:inquiry_id>` | Implemented detail (`inquiries.detail`). Uses `get_inquiry`, returns 404 for a missing ID and shows the saved status with its next step from the spec. |
+| `POST /inquiries/<int:inquiry_id>/status` | Implemented status action (`inquiries.change_status`). Uses `update_status`; returns 404 for a missing ID or 409 with current details for a rejected transition. Redirects with HTTP 303 to detail on success. |
+| `POST /inquiries/<int:inquiry_id>/follow-up` | `inquiries.change_follow_up`; submit `needs_follow_up=true` or `false` with CSRF. Returns 303 on success, 404 missing ID, 422 invalid flag, or 409 outside Pending review. |
+
+Startup adds the flag column to pre-change SQLite databases under a write
+transaction. Existing records default false and are preserved; repeated startup
+does not re-add the column. Status changes preserve the flag. Back up deployed
+SQLite storage before upgrades using the existing README instructions.
 
 ## Coordinator access and forms
 

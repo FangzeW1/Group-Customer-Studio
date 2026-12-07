@@ -1,6 +1,6 @@
 # Bench & Bolt repair inquiry queue
 
-This specification is authoritative for the fictional IS218 Bench & Bolt project. Option A and the four stories reflect discovery between one participating student and simulated shop owner Maya Chen. Full team approval is pending. All acceptance checks are unverified. See the [discovery record](customer-kit/CUSTOMER-NOTES.md).
+This specification is authoritative for the fictional IS218 Bench & Bolt project. Option A and the four stories reflect discovery between one participating student and simulated shop owner Maya Chen. Full team approval is pending. Checks were unverified at discovery; current automated evidence is recorded in [Integrated Build](README.md#integrated-build) and [Improve and Hand Off](README.md#improve-and-hand-off). Real peer review and final customer acceptance remain separate. See the [discovery record](customer-kit/CUSTOMER-NOTES.md).
 
 ## Objective, users and options
 
@@ -64,6 +64,28 @@ Record the chosen revision, reproducible setup, expected results and actual resu
 7. **BB-AC-07 · Public permissions, if applicable (BB-US-03).** Send direct requests without coordinator permission to read the private queue or staff-only detail and to perform coordinator writes. Verify denial with no disclosure or mutation. Verify that a permitted coordinator can perform these actions. If the rider form is included, verify that a rider can submit and receive a receipt while private queue reads and status changes are denied.
 
 ## Scope boundaries
+
+### Reported team agreement: Needs follow-up change
+
+On December 6, 2026, JoshMathai reported that the team agreed to implement the
+scenario's single follow-up change. See [the change record](customer-kit/CUSTOMER-NOTES.md#change-request-needs-follow-up).
+Separate simulated-customer acceptance and human cross-review remain pending.
+
+`needs_follow_up` is a boolean separate from status. It defaults false for new
+and migrated inquiries. Coordinators can set or clear it only while the latest
+saved status is Pending review. After acceptance, decline, or completion, its
+saved value remains visible and read-only. Queue and detail must agree before
+and after restart. It sends no external message and changes no status rule.
+Forbidden flag changes leave the whole saved record unchanged. Existing stores
+must migrate without losing IDs, original fields, order, statuses, or login state.
+
+**BB-AC-08:** Check false by default; set, clear, and set again while pending;
+restart and compare queue/detail; accept/complete or decline and verify both
+saved flag values are visible read-only. Direct changes after pending must
+return 409 unchanged. Check authorization, CSRF, invalid/missing values, stale
+pages, missing IDs, an old database migration, and repeated startup.
+
+### Original slice boundaries
 
 Use synthetic records only, with no real contact details. The proposed slice covers staff intake, review, decisions and handoff. Defer rider submissions under Option A. Appointment scheduling, a customer portal, photographs, completion questionnaires, quotes, payments, inventory and external messages are outside this slice.
 
