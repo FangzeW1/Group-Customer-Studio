@@ -48,6 +48,93 @@ observed result, resulting change (or no change), and retest here. The task is
 in [PART3.md](PART3.md#verification-and-classmate-task). Simulated customer
 input is labeled in [the discovery notes](customer-kit/CUSTOMER-NOTES.md).
 
+## Integrated Build
+
+Review 3 contribution: **JoshMathai with AI assistance**. This section follows
+one synthetic city-bike inquiry through the integrated Part 2 form and Part 3
+queue, detail, status, and handoff views.
+
+- App: [Bench & Bolt development preview](https://bench-bolt.fwang-is373.lol/).
+  This branch's integration still needs team merge and redeployment; the
+  automated evidence below checks this branch, not the live deployment.
+- Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
+- Change and integration record: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6),
+  including the teammate's existing form from PR #5.
+- Relevant test: [test_review3_request_lifecycle_and_handoff_survive_restart](tests/test_coordinator.py).
+
+### One request through the agreed workflow
+
+Reproduce the integrated check from the repository root after installing the
+dependencies in [Run locally](#run-locally):
+
+```sh
+python -m pytest tests/test_coordinator.py::test_review3_request_lifecycle_and_handoff_survive_restart -q
+python -m pytest -q
+```
+
+The test submits **Synthetic Integrated Rider**, a `city` bike, the problem
+“Rear brake squeaks when stopping.” and preferred day “Monday afternoon.” It
+uses an authenticated Flask HTTP test client, real temporary SQLite storage,
+and the actual form/status routes. No customer contact information is used.
+
+| Step | Checked behavior |
+| --- | --- |
+| Store | Valid form POST returns 303 to the generated inquiry ID; all fields are saved with Pending review. |
+| Queue and detail | Both display the same ID, exact saved fields, and Pending review status. |
+| Rejected action | A direct attempt to change Pending review to Completed returns 409; every saved field and status remains unchanged. |
+| Accept | Pending review becomes Accepted; queue and detail agree and explain the next step without reserving a time or charging anything. |
+| Complete and hand off | Accepted becomes Completed; detail says staff recorded that the repair is finished. The inquiry is closed and has no status buttons. |
+| Restart | A fresh application instance using the same SQLite file preserves the ID, exact fields, queue order, and Completed status; queue/detail still agree. |
+| Terminal protection | Trying to accept the Completed inquiry returns 409 and preserves the saved record. |
+
+The detail page is the handoff artifact: it shows saved status and its next
+step for the coordinator to communicate. It does not send an external message,
+confirm an appointment, promise a completion date, or collect payment. Restart
+evidence here is a new application instance against the same store; a human
+stop/start trial of the deployed server remains separate.
+
+### Simulated customer's one change
+
+The [fictional Bench & Bolt scenario](customer-kit/scenarios/repair-shop.md)
+defines one change: **Needs follow-up**, a boolean flag separate from status.
+If agreed, it defaults false, can be set/cleared only while Pending review,
+remains visible but read-only afterward, survives restart, and agrees in the
+queue and detail.
+
+The [shared customer notes](customer-kit/CUSTOMER-NOTES.md#change-request-not-introduced)
+still record this change as **not introduced**. This is a review of the
+scenario's proposed change, not a claim that the team or simulated customer
+already agreed to it.
+
+Impact estimate: a schema migration/default, a protected service and POST
+operation, queue/detail controls, and tests for state restrictions, permissions,
+CSRF, default values, consistency, and persistence. Existing status rules stay
+unchanged. **Proposed disposition: defer the flag** while finishing and checking
+the current intake-to-completion workflow before the checkpoint. A new stored
+field and write operation would need their own integration/review. Team and
+simulated-customer review of this proposal is pending; the protected finishing
+week has not been confirmed in the shared notes. No new feature scope has been
+implemented or silently marked agreed.
+
+### Real peer observations and teammate check
+
+These are human checks and remain **pending**. Automated checks and simulated
+Maya feedback are recorded separately and do not fill these fields.
+
+| Evidence to record | Current state |
+| --- | --- |
+| Real peer name and observation date | Pending |
+| Task | Create a fictional city-bike inquiry, find it by ID, explain the preferred-day limit, accept/complete it, compare the handoff with the queue, and check it after restart. |
+| What the peer actually observed | Pending |
+| Resulting change or reason for no change, plus retest | Pending |
+| Teammate checker, revision checked, and actual result | Pending |
+| Team/simulated-customer decision on the follow-up flag | Pending |
+
+Each teammate submits this section's same direct link with their own accurate
+contribution line. For this contribution: “I integrated the coordinator queue,
+detail, and status handoff with the intake form and added an automated request
+lifecycle, rejected-action, and restart check, with AI assistance.”
+
 ## Run locally
 
 From the repository root with Python 3.10 or later:

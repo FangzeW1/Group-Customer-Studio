@@ -336,3 +336,73 @@ def test_teammate_intake_post_requires_authentication_and_csrf(app):
     assert client.post("/inquiries", data=VALID_INTAKE).status_code == 400
     with app.app_context():
         assert list_inquiries() == []
+
+
+def test_review3_request_lifecycle_and_handoff_survive_restart(app):
+    """Follow one real HTTP intake through decisions and a new app instance."""
+    client = signed_in_client(app)
+    fields = {
+        "rider_label": "Synthetic Integrated Rider",
+        "bike_type": "city",
+        "problem_description": "Rear brake squeaks when stopping.",
+        "preferred_day": "Monday afternoon",
+    }
+    response = client.post("/inquiries", data={
+        **fields, "csrf_token": csrf_token(client.get("/inquiries/new")),
+    })
+    assert response.status_code == 303
+    detail_url = response.location
+    with app.app_context():
+        pending, = list_inquiries()
+    assert pending == {**fields, "id": pending["id"], "status": "Pending review"}
+    assert detail_url == f"/inquiries/{pending['id']}"
+
+    def check_handoff(active_client, inquiry, next_step):
+        queue = active_client.get("/inquiries")
+        detail = active_client.get(detail_url)
+        assert queue.status_code == detail.status_code == 200
+        assert_saved_values(queue, inquiry)
+        html = assert_saved_values(detail, inquiry)
+        assert "Next step" in html
+        assert next_step in html
+        assert "Preferred day (not a confirmed appointment)" in html
+        assert "not a confirmed appointment or a guaranteed completion date" in html
+        return detail
+
+    detail = check_handoff(client, pending, "decide whether the shop can take the job")
+    rejected = client.post(f"{detail_url}/status", data={
+        "status": "Completed", "csrf_token": csrf_token(detail),
+    })
+    assert rejected.status_code == 409
+    with app.app_context():
+        assert get_inquiry(pending["id"]) == pending
+    assert_saved_values(rejected, pending)
+
+    for status, next_step in (
+        ("Accepted", "mark this inquiry Completed"),
+        ("Completed", "repair is finished"),
+    ):
+        response = client.post(f"{detail_url}/status", data={
+            "status": status, "csrf_token": csrf_token(client.get(detail_url)),
+        })
+        assert response.status_code == 303
+        assert response.location == detail_url
+        current = {**pending, "status": status}
+        with app.app_context():
+            assert get_inquiry(pending["id"]) == current
+        detail = check_handoff(client, current, next_step)
+
+    assert PageControls(detail.get_data(as_text=True)).status_values == []
+    restarted = create_app(dict(app.config))
+    restarted_client = signed_in_client(restarted)
+    detail = check_handoff(restarted_client, current, "repair is finished")
+    assert PageControls(detail.get_data(as_text=True)).status_values == []
+    with restarted.app_context():
+        assert list_inquiries() == [current]
+
+    rejected = restarted_client.post(f"{detail_url}/status", data={
+        "status": "Accepted", "csrf_token": csrf_token(detail),
+    })
+    assert rejected.status_code == 409
+    with restarted.app_context():
+        assert get_inquiry(pending["id"]) == current
