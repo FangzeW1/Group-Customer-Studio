@@ -26,7 +26,7 @@ and a real classmate task.
 Once the team merges and completes that evidence, use the direct link to this
 **First Working Slice** heading as the shared submission link.
 
-Local automated verification: **93 tests passed** with Python 3.11.5. A valid
+Local automated verification: **109 tests passed** with Python 3.11.5. A valid
 synthetic HTTP submission redirects to its saved detail, appears in the queue,
 and remains after a fresh app instance uses the same SQLite file. Invalid
 submissions return 422 without saving. Coordinator permissions, CSRF, allowed
@@ -61,6 +61,13 @@ queue, detail, status, and handoff views.
 - Change and integration record: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6),
   including the teammate's existing form from PR #5.
 - Relevant test: [test_review3_request_lifecycle_and_handoff_survive_restart](tests/test_coordinator.py).
+
+**Verified result, December 6, 2026:** code revision `9d217ea` passed **109
+tests locally** and **109 tests on GitHub Actions**. The same GitHub run also
+passed the production image build and smoke test. [Verification run](https://github.com/FangzeW1/Group-Customer-Studio/actions/runs/47731998552).
+Every workflow step in the table below is asserted by the lifecycle test; the
+additional flag/migration checks passed in the same suite. These results do
+not stand in for a real peer trial or teammate cross-review.
 
 ### One request through the agreed workflow
 

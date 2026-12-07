@@ -5,7 +5,7 @@ team. Replace Pending only after a real team decision or observed result.
 
 - Team members / shared repository: Four members; roster Pending. [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
 - Selected scenario file and customer: [Bench & Bolt repair inquiry queue](scenarios/repair-shop.md); Maya Chen (fictional).
-- Current stage / next conversation: Initial discovery completed December 6, 2026 with one student and the simulated customer. Next: team review and approval, then development.
+- Current stage / next conversation: Initial discovery completed December 6, 2026 with one student and the simulated customer. The integrated implementation and agreed follow-up change are now in PR #6 and have automated verification; team review, real peer trial, merge/deployment, and simulated-customer acceptance remain pending.
 - Authoritative spec link: [SPEC.md](../SPEC.md).
 - Protected finishing week starts: Pending; check the section schedule.
 
@@ -31,8 +31,8 @@ team. Replace Pending only after a real team decision or observed result.
 
 ## Final acceptance: Pending
 
-- Chosen revision / reproducible setup: Pending.
-- Happy path, rejected action and restart evidence: Not yet evidenced.
+- Chosen revision / reproducible setup: Code revision `9d217ea`; install requirements and run `python -m pytest -q`. See [Integrated Build](../README.md#integrated-build) for the targeted lifecycle command and the linked GitHub run.
+- Happy path, rejected action and restart evidence: 109 tests passed locally and on GitHub Actions on December 6, 2026, including a city-bike HTTP submission, saved queue/detail, pending-only follow-up, rejected Pending review → Completed, accepted/completed handoff, and a new app instance using the same store. Real human/deployed-server restart observations remain separate and Pending.
 - Simulated customer's acceptance / remaining gaps: Pending.
 - Real peer issue, meaningful change and retest: Not yet evidenced; AI is not a peer.
 - Each member's actual contribution and AI/starter help: Pending.

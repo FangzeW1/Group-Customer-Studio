@@ -74,8 +74,9 @@ return redirect(
 The existing Part 2 handler, template, and CSRF field are preserved. Its
 `inquiries.detail` redirect now resolves to Part 3's saved detail route.
 The intake paths are `GET /inquiries/new` and `POST /inquiries`; the queue
-uses `GET /inquiries`. Navigation links connect the form and queue. No schema
-change or additional dependency is required.
+uses `GET /inquiries`. Navigation links connect the form and queue. Review 3's
+follow-up change adds one boolean column through an automatic additive migration.
+No additional dependency is required.
 
 The downloadable Part 3 patch is based on PR #5 revision `697e6af`. Apply it
 after that form revision is present, using `git apply --check` before
@@ -107,9 +108,9 @@ submit through the actual Part 2 form, follow its detail redirect, compare the
 queue, restart against the same store, and reject invalid or unauthorized
 submissions without saving records.
 
-Current local integration result on December 6, 2026: **93 passed** with
-Python 3.11.5, against main `985a78e`, teammate form `697e6af`, and these
-Part 3 changes. The checks cover the actual form's successful 303 redirect,
+Current integration result on December 6, 2026: **109 passed locally and on
+GitHub Actions** at code revision `9d217ea`, against main `985a78e`, teammate
+form `697e6af`, and these Part 3/Review 3 changes. The checks cover the actual form's successful 303 redirect,
 saved detail and queue, invalid intake returning 422 without saving, restart,
 and authentication/CSRF protection. All automated checks use isolated
 synthetic SQLite records. Automated testing and AI review are separate from
