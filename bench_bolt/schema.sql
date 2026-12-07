@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS inquiries (
     problem_description TEXT NOT NULL,
     preferred_day TEXT,
     status TEXT NOT NULL DEFAULT 'Pending review'
-        CHECK (status IN ('Pending review', 'Accepted', 'Declined', 'Completed'))
+        CHECK (status IN ('Pending review', 'Accepted', 'Declined', 'Completed')),
+    needs_follow_up INTEGER NOT NULL DEFAULT 0 CHECK (needs_follow_up IN (0, 1))
 );
 
 CREATE TABLE IF NOT EXISTS coordinator_login_limit (

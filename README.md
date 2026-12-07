@@ -81,11 +81,13 @@ and the actual form/status routes. No customer contact information is used.
 | --- | --- |
 | Store | Valid form POST returns 303 to the generated inquiry ID; all fields are saved with Pending review. |
 | Queue and detail | Both display the same ID, exact saved fields, and Pending review status. |
+| Follow-up change | Needs follow-up defaults to No; a pending inquiry can be marked Yes. Queue and detail agree. |
 | Rejected action | A direct attempt to change Pending review to Completed returns 409; every saved field and status remains unchanged. |
 | Accept | Pending review becomes Accepted; queue and detail agree and explain the next step without reserving a time or charging anything. |
 | Complete and hand off | Accepted becomes Completed; detail says staff recorded that the repair is finished. The inquiry is closed and has no status buttons. |
-| Restart | A fresh application instance using the same SQLite file preserves the ID, exact fields, queue order, and Completed status; queue/detail still agree. |
+| Restart | A fresh application instance using the same SQLite file preserves the ID, exact fields, queue order, Completed status, and saved follow-up flag; queue/detail still agree. |
 | Terminal protection | Trying to accept the Completed inquiry returns 409 and preserves the saved record. |
+| Follow-up protection | Clearing the saved flag after completion returns 409 and preserves the record. The flag remains visible without an edit button. |
 
 The detail page is the handoff artifact: it shows saved status and its next
 step for the coordinator to communicate. It does not send an external message,
@@ -101,20 +103,26 @@ If agreed, it defaults false, can be set/cleared only while Pending review,
 remains visible but read-only afterward, survives restart, and agrees in the
 queue and detail.
 
-The [shared customer notes](customer-kit/CUSTOMER-NOTES.md#change-request-not-introduced)
-still record this change as **not introduced**. This is a review of the
-scenario's proposed change, not a claim that the team or simulated customer
-already agreed to it.
+**Decision: implement.** JoshMathai reported that the team agreed to implement
+the change. This is recorded in the [shared customer notes](customer-kit/CUSTOMER-NOTES.md#change-request-needs-follow-up),
+separately from any simulated-customer acceptance or real peer observations.
+The finishing-week date is still unconfirmed in those notes.
 
-Impact estimate: a schema migration/default, a protected service and POST
-operation, queue/detail controls, and tests for state restrictions, permissions,
-CSRF, default values, consistency, and persistence. Existing status rules stay
-unchanged. **Proposed disposition: defer the flag** while finishing and checking
-the current intake-to-completion workflow before the checkpoint. A new stored
-field and write operation would need their own integration/review. Team and
-simulated-customer review of this proposal is pending; the protected finishing
-week has not been confirmed in the shared notes. No new feature scope has been
-implemented or silently marked agreed.
+Impact and implementation: one stored boolean, an additive migration for
+existing SQLite files, a service operation and authenticated/CSRF-protected
+`POST /inquiries/<id>/follow-up`, and shared queue/detail display. The default
+is false. Only Pending review permits changing it; later statuses retain the
+flag read-only. Existing status transitions and intake fields are unchanged,
+and the feature sends no automatic messages. Invalid flag input returns 422,
+a forbidden flag change returns 409, and neither changes the stored record.
+Migration is automatic at app startup and preserves existing fields, IDs,
+statuses, creation order, and the login-attempt table. Follow the existing
+database backup instructions before a deployment upgrade.
+
+Additional tests exercise default/set/clear, persistence, both flag values in
+Accepted/Declined/Completed, stale pages, permissions, CSRF, invalid input,
+missing IDs, legacy-store migration, repeated startup, and the database boolean
+constraint. See the follow-up tests in [test_coordinator.py](tests/test_coordinator.py).
 
 ### Real peer observations and teammate check
 
@@ -128,7 +136,8 @@ Maya feedback are recorded separately and do not fill these fields.
 | What the peer actually observed | Pending |
 | Resulting change or reason for no change, plus retest | Pending |
 | Teammate checker, revision checked, and actual result | Pending |
-| Team/simulated-customer decision on the follow-up flag | Pending |
+| Team decision on the follow-up flag | Implement, reported by JoshMathai; implemented in this branch. |
+| Separate simulated-customer acceptance of the implementation | Pending; no acceptance is fabricated. |
 
 Each teammate submits this section's same direct link with their own accurate
 contribution line. For this contribution: “I integrated the coordinator queue,

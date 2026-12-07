@@ -20,13 +20,14 @@ team. Replace Pending only after a real team decision or observed result.
 - Open questions: Full team approval, technology stack, hosting and public reachability, protected finishing week, and work allocation are Pending. See the outstanding decisions in [SPEC.md](../SPEC.md).
 - Design/development/QA owners and cross-reviewers: Pending; link the team plan.
 
-## Change request: Not introduced
+## Change request: Needs follow-up
 
-- First working slice and actual check links: Not yet evidenced.
-- Change introduced / team impact estimate: Pending.
-- Implement / defer decision and reason: Pending.
-- Customer's simulated scope agreement: Pending.
-- Actual implementation / check evidence: Not yet evidenced.
+- Source: The scenario's single fictional change, a Needs follow-up boolean separate from inquiry status. This section records the team's reported decision and implementation; it is not an invented customer conversation.
+- First working slice and actual check links: [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6), [First Working Slice](../README.md#first-working-slice), and [Integrated Build](../README.md#integrated-build).
+- Change introduced / team impact estimate: One stored boolean and legacy-store migration, one protected write operation, queue/detail display and pending-only controls, plus persistence/permission/state tests. Existing status rules remain unchanged. The protected finishing-week start is still unconfirmed.
+- Implement / defer decision and reason: **Implement**, explicitly reported by JoshMathai in this chat on December 6, 2026: “We agreed to implement it.” The implementation follows the scenario's bounded flag rules; no extra status or automatic messaging is added.
+- Customer's simulated scope agreement: The requested behavior is defined in the scenario. A separate simulated-customer review/acceptance conversation has not been recorded and remains Pending.
+- Actual implementation / check evidence: `set_follow_up`, the protected follow-up POST, shared saved-field display, pending-only controls, and additive SQLite migration are implemented in this branch. Automated results are linked in [Integrated Build](../README.md#integrated-build) and PR #6. Real peer and teammate checks are separate and Pending.
 
 ## Final acceptance: Pending
 

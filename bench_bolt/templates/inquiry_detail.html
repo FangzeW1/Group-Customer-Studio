@@ -21,6 +21,18 @@
     <p>{{ next_step }}</p>
     <p class="muted">A preferred day is a request, not a confirmed appointment or a guaranteed completion date.</p>
 </section>
+<section class="panel" aria-labelledby="follow-up-heading">
+    <h2 id="follow-up-heading">Needs follow-up</h2>
+    {% if inquiry.status == 'Pending review' %}
+    <p>Flag questions to ask before deciding whether to take the job.</p>
+    <form class="status-actions" method="post" action="{{ url_for('inquiries.change_follow_up', inquiry_id=inquiry.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" name="needs_follow_up" value="{{ 'false' if inquiry.needs_follow_up else 'true' }}">{{ 'Clear follow-up' if inquiry.needs_follow_up else 'Mark needs follow-up' }}</button>
+    </form>
+    {% else %}
+    <p>The saved follow-up flag is read-only because this inquiry is {{ inquiry.status }}.</p>
+    {% endif %}
+</section>
 {% if allowed_transitions %}
 <section class="panel" aria-labelledby="update-heading">
     <h2 id="update-heading">Update status</h2>

@@ -10,10 +10,13 @@ from .inquiries import (
     PENDING_REVIEW,
     PREFERRED_DAY_LABEL,
     InquiryNotFoundError,
+    InquiryValidationError,
+    FollowUpNotAllowedError,
     InvalidTransitionError,
     get_inquiry,
     list_inquiries,
     update_status,
+    set_follow_up,
 )
 
 from .inquiry_views import inquiries
@@ -82,4 +85,26 @@ def change_status(inquiry_id):
             error="That status change is not allowed. Review the current status and choose an available action.",
         ), 409
     flash(f"Inquiry #{inquiry_id} updated to {inquiry['status']}.", "success")
+    return redirect(url_for("inquiries.detail", inquiry_id=inquiry_id), code=303)
+
+
+@inquiries.post("/inquiries/<int:inquiry_id>/follow-up")
+def change_follow_up(inquiry_id):
+    submitted = request.form.get("needs_follow_up")
+    value = {"true": True, "false": False}.get(submitted)
+    try:
+        set_follow_up(inquiry_id, value)
+    except InquiryNotFoundError:
+        abort(404)
+    except (FollowUpNotAllowedError, InquiryValidationError) as error:
+        inquiry = get_inquiry(inquiry_id)
+        if inquiry is None:
+            abort(404)
+        forbidden = isinstance(error, FollowUpNotAllowedError)
+        message = (
+            "Follow-up can only be changed while Pending review."
+            if forbidden else error.errors["needs_follow_up"]
+        )
+        return render_detail(inquiry, error=message), 409 if forbidden else 422
+    flash(f"Inquiry #{inquiry_id} follow-up updated.", "success")
     return redirect(url_for("inquiries.detail", inquiry_id=inquiry_id), code=303)

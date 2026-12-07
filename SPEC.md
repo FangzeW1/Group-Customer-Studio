@@ -65,6 +65,28 @@ Record the chosen revision, reproducible setup, expected results and actual resu
 
 ## Scope boundaries
 
+### Reported team agreement: Needs follow-up change
+
+On December 6, 2026, JoshMathai reported that the team agreed to implement the
+scenario's single follow-up change. See [the change record](customer-kit/CUSTOMER-NOTES.md#change-request-needs-follow-up).
+Separate simulated-customer acceptance and human cross-review remain pending.
+
+`needs_follow_up` is a boolean separate from status. It defaults false for new
+and migrated inquiries. Coordinators can set or clear it only while the latest
+saved status is Pending review. After acceptance, decline, or completion, its
+saved value remains visible and read-only. Queue and detail must agree before
+and after restart. It sends no external message and changes no status rule.
+Forbidden flag changes leave the whole saved record unchanged. Existing stores
+must migrate without losing IDs, original fields, order, statuses, or login state.
+
+**BB-AC-08:** Check false by default; set, clear, and set again while pending;
+restart and compare queue/detail; accept/complete or decline and verify both
+saved flag values are visible read-only. Direct changes after pending must
+return 409 unchanged. Check authorization, CSRF, invalid/missing values, stale
+pages, missing IDs, an old database migration, and repeated startup.
+
+### Original slice boundaries
+
 Use synthetic records only, with no real contact details. The proposed slice covers staff intake, review, decisions and handoff. Defer rider submissions under Option A. Appointment scheduling, a customer portal, photographs, completion questionnaires, quotes, payments, inventory and external messages are outside this slice.
 
 ## Outstanding team decisions

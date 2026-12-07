@@ -1,6 +1,7 @@
 """HTTP checks for the coordinator's queue, detail, and status workflow."""
 
 import re
+import sqlite3
 from html.parser import HTMLParser
 
 import pytest
@@ -8,7 +9,9 @@ from markupsafe import escape
 from werkzeug.security import generate_password_hash
 
 from bench_bolt import create_app
-from bench_bolt.inquiries import create_inquiry, get_inquiry, list_inquiries, update_status
+from bench_bolt.inquiries import (
+    create_inquiry, get_inquiry, list_inquiries, update_status, set_follow_up,
+)
 
 
 CREDENTIALS = {"username": "page-test-coordinator", "password": "page-test-password"}
@@ -27,6 +30,7 @@ class PageControls(HTMLParser):
         super().__init__()
         self.links = []
         self.status_values = []
+        self.follow_up_values = []
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
@@ -35,6 +39,8 @@ class PageControls(HTMLParser):
             self.links.append(attrs["href"])
         if tag in {"button", "input"} and attrs.get("name") == "status":
             self.status_values.append(attrs.get("value"))
+        if tag in {"button", "input"} and attrs.get("name") == "needs_follow_up":
+            self.follow_up_values.append(attrs.get("value"))
 
 
 @pytest.fixture(scope="module")
@@ -309,7 +315,7 @@ def test_teammate_form_saves_and_redirects_to_registered_detail(app):
     with app.app_context():
         saved, = list_inquiries()
     assert response.location == f"/inquiries/{saved['id']}"
-    assert saved == {**VALID_INTAKE, "id": saved["id"], "status": "Pending review"}
+    assert saved == {**VALID_INTAKE, "id": saved["id"], "status": "Pending review", "needs_follow_up": False}
     assert_saved_values(client.get(response.location), saved)
     assert_saved_values(client.get("/inquiries"), saved)
     restarted = create_app(dict(app.config))
@@ -354,7 +360,7 @@ def test_review3_request_lifecycle_and_handoff_survive_restart(app):
     detail_url = response.location
     with app.app_context():
         pending, = list_inquiries()
-    assert pending == {**fields, "id": pending["id"], "status": "Pending review"}
+    assert pending == {**fields, "id": pending["id"], "status": "Pending review", "needs_follow_up": False}
     assert detail_url == f"/inquiries/{pending['id']}"
 
     def check_handoff(active_client, inquiry, next_step):
@@ -362,13 +368,23 @@ def test_review3_request_lifecycle_and_handoff_survive_restart(app):
         detail = active_client.get(detail_url)
         assert queue.status_code == detail.status_code == 200
         assert_saved_values(queue, inquiry)
+        assert_follow_up_display(queue, inquiry["needs_follow_up"])
         html = assert_saved_values(detail, inquiry)
+        assert_follow_up_display(detail, inquiry["needs_follow_up"])
         assert "Next step" in html
         assert next_step in html
         assert "Preferred day (not a confirmed appointment)" in html
         assert "not a confirmed appointment or a guaranteed completion date" in html
         return detail
 
+    detail = check_handoff(client, pending, "decide whether the shop can take the job")
+    flagged = client.post(f"{detail_url}/follow-up", data={
+        "needs_follow_up": "true", "csrf_token": csrf_token(detail),
+    })
+    assert flagged.status_code == 303
+    pending = {**pending, "needs_follow_up": True}
+    with app.app_context():
+        assert get_inquiry(pending["id"]) == pending
     detail = check_handoff(client, pending, "decide whether the shop can take the job")
     rejected = client.post(f"{detail_url}/status", data={
         "status": "Completed", "csrf_token": csrf_token(detail),
@@ -393,6 +409,7 @@ def test_review3_request_lifecycle_and_handoff_survive_restart(app):
         detail = check_handoff(client, current, next_step)
 
     assert PageControls(detail.get_data(as_text=True)).status_values == []
+    assert PageControls(detail.get_data(as_text=True)).follow_up_values == []
     restarted = create_app(dict(app.config))
     restarted_client = signed_in_client(restarted)
     detail = check_handoff(restarted_client, current, "repair is finished")
@@ -406,3 +423,138 @@ def test_review3_request_lifecycle_and_handoff_survive_restart(app):
     assert rejected.status_code == 409
     with restarted.app_context():
         assert get_inquiry(pending["id"]) == current
+    rejected_flag = restarted_client.post(f"{detail_url}/follow-up", data={
+        "needs_follow_up": "false", "csrf_token": csrf_token(detail),
+    })
+    assert rejected_flag.status_code == 409
+    with restarted.app_context():
+        assert get_inquiry(pending["id"]) == current
+
+
+def assert_follow_up_display(response, value):
+    html = response.get_data(as_text=True)
+    label = "Yes" if value else "No"
+    assert re.search(r"<dt>\s*Needs follow-up\s*</dt>\s*<dd>\s*" + label + r"\s*</dd>", html)
+
+
+def test_follow_up_default_set_clear_and_persistence(app):
+    initial = seed_inquiry(app)
+    assert initial["needs_follow_up"] is False
+    client = signed_in_client(app)
+    detail_url = f"/inquiries/{initial['id']}"
+    for value in (True, False, True):
+        detail = client.get(detail_url)
+        controls = PageControls(detail.get_data(as_text=True))
+        assert controls.follow_up_values == [str(value).lower()]
+        response = client.post(f"{detail_url}/follow-up", data={
+            "needs_follow_up": str(value).lower(), "csrf_token": csrf_token(detail),
+        })
+        assert response.status_code == 303
+        assert response.location == detail_url
+        with app.app_context():
+            assert get_inquiry(initial["id"]) == {**initial, "needs_follow_up": value}
+        for path in ("/inquiries", detail_url):
+            assert_follow_up_display(client.get(path), value)
+    restarted = create_app(dict(app.config))
+    client = signed_in_client(restarted)
+    for path in ("/inquiries", detail_url):
+        assert_follow_up_display(client.get(path), True)
+    with restarted.app_context():
+        assert list_inquiries() == [{**initial, "needs_follow_up": True}]
+
+
+@pytest.mark.parametrize("value", [False, True])
+@pytest.mark.parametrize("steps", [("Accepted",), ("Accepted", "Completed"), ("Declined",)])
+def test_follow_up_remains_visible_but_read_only_after_pending(app, value, steps):
+    inquiry = seed_inquiry(app)
+    with app.app_context():
+        set_follow_up(inquiry["id"], value)
+        for step in steps:
+            update_status(inquiry["id"], step)
+        before = get_inquiry(inquiry["id"])
+    client = signed_in_client(app)
+    detail_url = f"/inquiries/{inquiry['id']}"
+    detail = client.get(detail_url)
+    assert PageControls(detail.get_data(as_text=True)).follow_up_values == []
+    assert b"read-only" in detail.data
+    for path in ("/inquiries", detail_url):
+        assert_follow_up_display(client.get(path), value)
+    for attempted in ("true", "false"):
+        response = client.post(f"{detail_url}/follow-up", data={
+            "needs_follow_up": attempted, "csrf_token": csrf_token(detail),
+        })
+        assert response.status_code == 409
+        assert_follow_up_display(response, value)
+        with app.app_context():
+            assert get_inquiry(inquiry["id"]) == before
+
+
+@pytest.mark.parametrize("value", [None, "yes", "1", "0", "", "unknown"])
+def test_follow_up_rejects_missing_or_invalid_values(app, value):
+    inquiry = seed_inquiry(app)
+    client = signed_in_client(app)
+    detail_url = f"/inquiries/{inquiry['id']}"
+    data = {"csrf_token": csrf_token(client.get(detail_url))}
+    if value is not None:
+        data["needs_follow_up"] = value
+    assert client.post(f"{detail_url}/follow-up", data=data).status_code == 422
+    with app.app_context():
+        assert get_inquiry(inquiry["id"]) == inquiry
+
+
+def test_follow_up_permissions_csrf_missing_id_and_stale_page(app):
+    inquiry = seed_inquiry(app)
+    detail_url = f"/inquiries/{inquiry['id']}"
+    assert app.test_client().post(f"{detail_url}/follow-up", data={"needs_follow_up": "true"}).status_code == 403
+    client = signed_in_client(app)
+    token = csrf_token(client.get(detail_url))
+    for invalid_token in (None, "forged"):
+        data = {"needs_follow_up": "true"}
+        if invalid_token is not None:
+            data["csrf_token"] = invalid_token
+        assert client.post(f"{detail_url}/follow-up", data=data).status_code == 400
+    with app.app_context():
+        assert get_inquiry(inquiry["id"]) == inquiry
+        current = update_status(inquiry["id"], "Accepted")
+    assert client.post(f"{detail_url}/follow-up", data={"needs_follow_up": "true", "csrf_token": token}).status_code == 409
+    assert client.post("/inquiries/99999/follow-up", data={"needs_follow_up": "true", "csrf_token": token}).status_code == 404
+    with app.app_context():
+        assert get_inquiry(inquiry["id"]) == current
+
+
+def test_follow_up_migrates_existing_store_without_losing_records(app, tmp_path):
+    database = tmp_path / "legacy.sqlite"
+    legacy = {**VALID_INTAKE, "id": 7, "status": "Accepted"}
+    with sqlite3.connect(database) as db:
+        db.executescript("""
+            CREATE TABLE inquiries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, rider_label TEXT NOT NULL,
+                bike_type TEXT NOT NULL, problem_description TEXT NOT NULL,
+                preferred_day TEXT, status TEXT NOT NULL DEFAULT 'Pending review'
+            );
+            CREATE TABLE coordinator_login_limit (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL
+            );
+            INSERT INTO coordinator_login_limit VALUES (1, 9999999999, 3);
+        """)
+        db.execute(
+            "INSERT INTO inquiries (rider_label,bike_type,problem_description,preferred_day,id,status) VALUES (?,?,?,?,?,?)",
+            tuple(legacy.values()),
+        )
+    config = {**dict(app.config), "DATABASE": database}
+    migrated = create_app(config)
+    with migrated.app_context():
+        assert list_inquiries() == [{**legacy, "needs_follow_up": False}]
+        new = create_inquiry(**VALID_INTAKE)
+        assert new["id"] > legacy["id"]
+        assert new["needs_follow_up"] is False
+        flagged = set_follow_up(new["id"], True)
+    restarted = create_app(config)
+    with restarted.app_context():
+        assert list_inquiries() == [{**legacy, "needs_follow_up": False}, flagged]
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT attempts FROM coordinator_login_limit WHERE id=1").fetchone() == (3,)
+        assert [column[1] for column in db.execute("PRAGMA table_info(inquiries)")].count("needs_follow_up") == 1
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE inquiries SET needs_follow_up=3 WHERE id=7")

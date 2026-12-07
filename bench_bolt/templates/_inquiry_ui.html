@@ -20,5 +20,9 @@
         <dt>{{ preferred_day_label }}</dt>
         <dd class="saved-text">{% if inquiry.preferred_day is not none and inquiry.preferred_day != '' %}{{ inquiry.preferred_day }}{% else %}<span class="muted">Not provided</span>{% endif %}</dd>
     </div>
+    <div>
+        <dt>Needs follow-up</dt>
+        <dd>{{ 'Yes' if inquiry.needs_follow_up else 'No' }}</dd>
+    </div>
 </dl>
 {%- endmacro %}

@@ -40,7 +40,7 @@ def test_persistence_and_database_isolation(app, tmp_path):
         first = create_inquiry(**VALID_INTAKE)
         assert first == {
             **VALID_INTAKE, "id": first["id"], "preferred_day": None,
-            "status": "Pending review",
+            "status": "Pending review", "needs_follow_up": False,
         }
         second_fields = {
             "rider_label": "  Rider O'Riley  ",
@@ -49,7 +49,7 @@ def test_persistence_and_database_isolation(app, tmp_path):
             "preferred_day": " " * 39 + "X",
         }
         second = create_inquiry(**second_fields)
-        assert second == {**second_fields, "id": second["id"], "status": "Pending review"}
+        assert second == {**second_fields, "id": second["id"], "status": "Pending review", "needs_follow_up": False}
         assert first["id"] < second["id"]
         accepted = update_status(first["id"], "Accepted")
 
