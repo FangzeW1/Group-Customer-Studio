@@ -12,7 +12,7 @@ for a local preview, integration instructions, a design-pattern explanation,
 and a real classmate task.
 
 - App: [team development preview](https://bench-bolt.fwang-is373.lol/).
-  The Part 2/3 integration on `codex/part3-inquiry-queue` needs merging and redeployment.
+  The Part 2/3 integration in [PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6) needs merging and redeployment.
 - Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
 - Relevant checks: [coordinator route tests](tests/test_coordinator.py);
   run `python -m pytest` after installing dependencies.
@@ -40,7 +40,7 @@ template macro so their displayed values and labels agree.
 | --- | --- | --- |
 | Foundation, authentication, deployment | Invisible | Pending team record |
 | Intake form (PR #5) | grape | Pending team record |
-| Queue, detail, status interface, integration checks | JoshMathai (this branch) | Pending team record |
+| Queue, detail, status interface, integration checks | JoshMathai with AI assistance | Pending team record |
 | Workflow verification and final test evidence | Ximena proposed; team confirmation pending | Pending team record |
 
 Real classmate trial: **pending**. Record the classmate's name, task attempted,

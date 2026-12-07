@@ -1,5 +1,7 @@
 # Part 3: Inquiry queue and detail pages
 
+Implemented by **JoshMathai with AI assistance**.
+
 This contribution implements the coordinator review and handoff screens on top
 of the existing Flask/SQLite foundation. This local integration includes the
 teammate's Part 2 intake form from PR #5, revision `697e6af`. The form remains
@@ -140,6 +142,6 @@ Assign and record each teammate's work and human cross-reviewer. Complete
 the real classmate task, confirm the team's scope, and add the deployed app
 and relevant GitHub issue/test link to the README's First Working Slice
 section. Every teammate should submit that shared section's direct URL and
-their own accurate contribution line. The implementation is prepared on
-`codex/part3-inquiry-queue` for GitHub review. It has not been deployed or
+their own accurate contribution line. The implementation is prepared in
+[PR #6](https://github.com/FangzeW1/Group-Customer-Studio/pull/6) for GitHub review. It has not been deployed or
 tested by a real classmate.
