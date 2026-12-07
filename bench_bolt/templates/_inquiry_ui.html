@@ -1,0 +1,24 @@
+{% macro status_badge(status) -%}
+<span class="status status-{{ status|lower|replace(' ', '-') }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro saved_fields(inquiry, preferred_day_label) -%}
+<dl class="saved-fields">
+    <div>
+        <dt>Rider label</dt>
+        <dd class="saved-text">{{ inquiry.rider_label }}</dd>
+    </div>
+    <div>
+        <dt>Bike type</dt>
+        <dd>{{ inquiry.bike_type }}</dd>
+    </div>
+    <div class="full-width">
+        <dt>Problem description</dt>
+        <dd class="saved-text">{{ inquiry.problem_description }}</dd>
+    </div>
+    <div class="full-width">
+        <dt>{{ preferred_day_label }}</dt>
+        <dd class="saved-text">{% if inquiry.preferred_day is not none and inquiry.preferred_day != '' %}{{ inquiry.preferred_day }}{% else %}<span class="muted">Not provided</span>{% endif %}</dd>
+    </div>
+</dl>
+{%- endmacro %}

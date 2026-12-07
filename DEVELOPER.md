@@ -63,11 +63,11 @@ same-status updates are rejected.
 | `POST /logout` | Clears the browser session and redirects to the landing page. Requires a CSRF token. |
 | `GET /healthz` | Public HTTP liveness check returning only `{"status": "ok"}`. |
 | `GET /` | Implemented landing page. Templates can extend `base.html` and override the `title` and `content` blocks. |
-| `GET /inquiries/new` | Proposed staff intake form. Use `PREFERRED_DAY_LABEL` for the optional field. |
-| `POST /inquiries` | Proposed intake action. Pass the four intake fields to `create_inquiry`. Render field errors with HTTP 422 or redirect with HTTP 303 to the new detail page. |
-| `GET /inquiries` | Proposed queue. Call `list_inquiries` to display records in creation order. |
-| `GET /inquiries/<int:inquiry_id>` | Proposed detail and intake confirmation. Call `get_inquiry`, return 404 for a missing ID and show the saved status with its next step from the spec. |
-| `POST /inquiries/<int:inquiry_id>/status` | Proposed status action. Pass the ID and submitted `status` to `update_status`. Return 404 for a missing ID or 409 for a rejected transition. Redirect with HTTP 303 to detail on success. |
+| `GET /inquiries/new` | Teammate's staff intake form (`inquiries.new`), integrated from PR #5. Uses `PREFERRED_DAY_LABEL`. |
+| `POST /inquiries` | Teammate's intake action (`inquiries.create`). Uses `create_inquiry`, renders field errors with HTTP 422, or redirects with HTTP 303 to `inquiries.detail`. |
+| `GET /inquiries` | Implemented queue (`inquiries.queue`). Uses `list_inquiries` to display records in creation order. |
+| `GET /inquiries/<int:inquiry_id>` | Implemented detail (`inquiries.detail`). Uses `get_inquiry`, returns 404 for a missing ID and shows the saved status with its next step from the spec. |
+| `POST /inquiries/<int:inquiry_id>/status` | Implemented status action (`inquiries.change_status`). Uses `update_status`; returns 404 for a missing ID or 409 with current details for a rejected transition. Redirects with HTTP 303 to detail on success. |
 
 ## Coordinator access and forms
 

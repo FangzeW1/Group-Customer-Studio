@@ -4,6 +4,28 @@ Bench & Bolt is a fictional repair-inquiry queue for IS218. See [SPEC.md](SPEC.m
 for the proposed workflow and [the integration guide](DEVELOPER.md) for the shared
 functions and route proposals.
 
+## First Working Slice
+
+Part 3 provides the coordinator inquiry queue, saved detail pages, permitted
+status actions, and status-specific next steps. See the [Part 3 handoff](PART3.md)
+for a local preview, integration instructions, a design-pattern explanation,
+and a real classmate task.
+
+- App: [team development preview](https://bench-bolt.fwang-is373.lol/).
+  Part 2/3 integration is local and still needs merging and redeployment.
+- Repository: [Group-Customer-Studio](https://github.com/FangzeW1/Group-Customer-Studio).
+- Relevant checks: [coordinator route tests](tests/test_coordinator.py);
+  run `python -m pytest` after installing dependencies.
+- Local integration includes the teammate's Part 2 form from PR #5; its
+  `inquiries.detail` redirect opens Part 3's saved detail page.
+- Still required for the shared checkpoint: merge and redeploy the integration,
+  perform a human trial of valid/invalid submissions and restart, record teammate ownership
+  and cross-review, and record an actual classmate trial. The repository's
+  fictional customer input is simulated. See [PART3.md](PART3.md).
+
+Once the team merges and completes that evidence, use the direct link to this
+**First Working Slice** heading as the shared submission link.
+
 ## Run locally
 
 From the repository root with Python 3.10 or later:

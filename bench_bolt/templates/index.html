@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Repair inquiries</h1>
-<p>Local prototype for shop coordinators.</p>
+<p>Review saved repair requests and keep track of the shop's next step.</p>
+{% if coordinator_signed_in() %}
+<a class="button" href="{{ url_for('inquiries.queue') }}">Open inquiry queue</a>
+{% else %}
+<p>Sign in as the coordinator to open the inquiry queue.</p>
+{% endif %}
 {% endblock %}
