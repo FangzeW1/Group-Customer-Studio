@@ -12,7 +12,7 @@ functions and route proposals.
 - The integrated application was deployed on December 7, 2026. [Live application](https://bench-bolt.fwang-is373.lol/)
 - Production container health, HTTPS, SQLite integrity, and the Needs follow-up migration were verified.
 - The production database and deployment configuration were backed up before the upgrade.
-- Independent teammate testing and final acceptance evidence are still being collected.
+- Ximena's AI-assisted local workflow verification is recorded below. The human classmate trial and final acceptance are pending.
 
 ## Team Contributions
 
@@ -33,6 +33,21 @@ functions and route proposals.
 ### JoshMathai — Coordinator Workflow
 
 ### Ximena — Independent Testing and Verification
+
+Ximena's contribution was an AI-assisted verification pass on integrated revision
+`8b7292d`, using a local Flask server and a fresh SQLite database. The existing
+suite passed all 123 tests with `python -m pytest -q`. The browser rehearsal
+used fictional rider data and produced these results.
+
+| Check | Observed result |
+| --- | --- |
+| Submit and locate a valid inquiry | A city-bike request for Demo Rider saved as Inquiry #1 with Pending review. The queue showed the same inquiry ID and rider. |
+| Follow-up and status | The follow-up flag was set while the request was pending. The request moved to Accepted and then Completed. The completed detail showed the flag as read-only and had no status buttons. |
+| Reject invalid input | A second request with a spaces-only description returned HTTP 422 and did not appear in the queue. |
+| Restart with the same database | After stopping and restarting the local Flask server, the original detail still showed the same inquiry ID, rider, bike problem, preferred day, Completed status, and saved follow-up flag. |
+
+Contribution line: “I documented an AI-assisted local browser check of valid and
+invalid repair requests, status updates, and persistence after a restart.”
 
 
 ## First Working Slice
@@ -69,7 +84,7 @@ template macro so their displayed values and labels agree.
 | Foundation, authentication, deployment | Invisible | Pending team record |
 | Intake form (PR #5) | grape | Pending team record |
 | Queue, detail, status interface, integration checks | JoshMathai with AI assistance | Pending team record |
-| Workflow verification and final test evidence | Ximena proposed; team confirmation pending | Pending team record |
+| Workflow verification and final test evidence | Ximena ([local verification](#ximena--independent-testing-and-verification)) | Human cross-review pending |
 
 Real classmate trial: **pending**. Record the classmate's name, task attempted,
 observed result, resulting change (or no change), and retest here. The task is
@@ -167,7 +182,7 @@ Maya feedback are recorded separately and do not fill these fields.
 | Task | Create a fictional city-bike inquiry, find it by ID, explain the preferred-day limit, accept/complete it, compare the handoff with the queue, and check it after restart. |
 | What the peer actually observed | Pending |
 | Resulting change or reason for no change, plus retest | Pending |
-| Teammate checker, revision checked, and actual result | Pending |
+| Teammate verification | Ximena's AI-assisted local check passed on `8b7292d`. See [observed results](#ximena--independent-testing-and-verification). Human teammate cross-review is pending. |
 | Team decision on the follow-up flag | Implement, reported by JoshMathai; implemented in this branch. |
 | Separate simulated-customer acceptance of the implementation | Pending; no acceptance is fabricated. |
 
@@ -253,12 +268,11 @@ implementation evidence, and final acceptance.
 | Foundation, authentication, deployment | FangzeW1 / Invisible; PRs #2–4 | Existing automated checks; named human cross-review pending. |
 | Inquiry form | jmb26243 / grape; PR #5 | Teammate-reported local attempt; integrated form checks pass. Human retry pending. |
 | Queue, detail, status and flag interface, migration, integration/handoff evidence | JoshMathai with AI assistance; PR #6 | 109 passing automated checks and image verification; separate human teammate check pending. |
-| Final peer review and workflow verification role | Ximena proposed in group discussion; confirmation/evidence pending | Pending. |
+| Independent workflow verification | Ximena with AI assistance ([local browser results and pytest run](#ximena--independent-testing-and-verification)) | Human cross-review pending. |
 
-Remaining work: merge and redeploy the tested integration; have a real peer run
-the handoff task; link their issue, a useful fix, and their repeat result; record
-the teammate checker; complete and record the separate simulated-customer
-acceptance conversation. Do not replace pending fields with invented results.
+Remaining work: have a real peer run the handoff task, link their issue and any
+resulting fix and repeat result, record human teammate cross-review, and complete
+the simulated-customer acceptance conversation.
 
 Every teammate submits this section's same direct link with one personal
 contribution line. For this contribution: “I integrated and tested the repair
