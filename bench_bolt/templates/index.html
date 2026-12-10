@@ -1,15 +1,33 @@
 {% extends "base.html" %}
-
 {% block content %}
-<h1>Repair inquiries</h1>
-<p>Review saved repair requests and keep track of the shop's next step.</p>
-
-{% if coordinator_signed_in() %}
-<p>
-    <a class="button" href="{{ url_for('inquiries.new') }}">Create a New Repair Inquiry</a>
-    <a class="button" href="{{ url_for('inquiries.queue') }}">Open inquiry queue</a>
-</p>
-{% else %}
-<p>Sign in as the coordinator to create and manage repair inquiries.</p>
-{% endif %}
+<section class="workshop-hero">
+    <div>
+        <p class="eyebrow">Repair inquiries · Workshop operations</p>
+        <h1>Every repair starts with a conversation.</h1>
+        <p>Record repair inquiries, review requests, and keep track of the shop's next step — all in one workspace.</p>
+        {% if coordinator_signed_in() %}
+        <div class="hero-actions">
+            <a class="button" href="{{ url_for('inquiries.new') }}">Create a New Repair Inquiry</a>
+            <a class="button hero-secondary" href="{{ url_for('inquiries.queue') }}">Open inquiry queue</a>
+        </div>
+        {% else %}
+        <p class="hero-note">Sign in as the coordinator to create and manage repair inquiries.</p>
+        <a class="button" href="{{ url_for('auth.login') }}">Coordinator login →</a>
+        {% endif %}
+    </div>
+    <svg class="workshop-bike" viewBox="0 0 300 230" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#8ca69a" opacity=".45"><circle cx="150" cy="115" r="106" stroke-dasharray="3 6"/><circle cx="150" cy="115" r="94"/><path d="M20 115H280M150 5V225"/></g>
+        <g fill="none" stroke="#e4b977" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="65" cy="155" r="45"/><circle cx="235" cy="155" r="45"/><path d="M65 155L110 77L165 155Z M110 77L207 87L165 155 M235 155L207 87L195 54L222 49 M110 77L100 58 M85 58H118"/><circle cx="165" cy="155" r="12"/><path d="M165 155L178 174H192"/></g>
+        <g stroke="#8ca69a" stroke-width="1" opacity=".65"><path d="M20 155H110M65 110V200M33 123L97 187M33 187L97 123M190 155H280M235 110V200M203 123L267 187M203 187L267 123"/></g>
+    </svg>
+</section>
+<section class="workflow-section" aria-labelledby="workflow-heading">
+    <p class="eyebrow">A clear process</p>
+    <h2 id="workflow-heading">From inquiry to repair</h2>
+    <div class="workflow-grid">
+        <article class="panel"><span class="step-number">01 / INTAKE</span><h3>Record</h3><p>Capture the rider's repair request and preferred day.</p></article>
+        <article class="panel"><span class="step-number">02 / REVIEW</span><h3>Review</h3><p>Assess saved requests and flag questions that need follow-up.</p></article>
+        <article class="panel"><span class="step-number">03 / RESOLUTION</span><h3>Resolve</h3><p>Track the inquiry through the shop's decision and final status.</p></article>
+    </div>
+</section>
 {% endblock %}

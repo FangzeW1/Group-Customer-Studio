@@ -11,15 +11,17 @@
     <header>
         <a href="{{ url_for('index') }}">Bench &amp; Bolt</a>
         {% if coordinator_signed_in() %}
+        {% if request.endpoint != 'index' %}
         <nav aria-label="Coordinator navigation">
             <a href="{{ url_for('inquiries.queue') }}"{% if request.endpoint == 'inquiries.queue' %} aria-current="page"{% endif %}>Inquiry queue</a>
             <a href="{{ url_for('inquiries.new') }}"{% if request.endpoint == 'inquiries.new' %} aria-current="page"{% endif %}>New inquiry</a>
         </nav>
+        {% endif %}
         <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Log out</button>
         </form>
-        {% else %}
+        {% elif request.endpoint not in ('index', 'auth.login') %}
         <a href="{{ url_for('auth.login') }}">Coordinator login</a>
         {% endif %}
     </header>
