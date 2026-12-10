@@ -204,3 +204,70 @@ button:hover, .button:hover { background: #103d2d; }
     font-size: 0.85rem;
     text-align: right;
 }
+
+/* Workshop visual identity — presentation only */
+:root {
+    --ink: #193a32;
+    --muted: #52675e;
+    --line: #d8dfd5;
+    --accent: #245c48;
+    --paper: #fffefa;
+    --brass: #e4b977;
+    background: #f4f5ef;
+}
+body { max-width: 76rem; padding: clamp(1rem, 3vw, 2.5rem); }
+header { background: #193a32; color: #fffefa; padding: 1rem 1.4rem; border-radius: 1rem; border: 0; }
+header > a, header nav a { color: #fffefa; }
+header > a:first-child { font-size: 1.35rem; letter-spacing: -.04em; }
+header nav a { text-decoration: none; padding: .55rem .75rem; border-radius: .5rem; }
+header nav a[aria-current="page"], header nav a:hover { background: #34594b; }
+header button { color: #fffefa; border-color: #8ca69a; }
+header button:hover { background: #34594b; }
+main { padding: 2rem 0; }
+h1 { letter-spacing: -.035em; }
+h2 { letter-spacing: -.015em; font-size: 1.3rem; }
+.eyebrow { color: var(--accent); }
+.workshop-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: clamp(1.5rem, 5vw, 4rem); background: #193a32; color: #fffefa; border-radius: 1.25rem; }
+.workshop-hero h1 { font-size: clamp(2rem, 5vw, 3.6rem); max-width: 16ch; }
+.workshop-hero p { color: #d6e3d9; max-width: 52ch; }
+.workshop-hero .eyebrow { color: var(--brass); }
+.workshop-hero .button { background: var(--brass); color: #193a32; border-color: var(--brass); }
+.workshop-hero .button:hover { background: #f4d3a1; }
+.workshop-hero .hero-secondary { background: transparent; color: #fffefa; border-color: #8ca69a; }
+.workshop-hero .hero-secondary:hover { background: #34594b; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.workshop-bike { width: 100%; max-width: 340px; justify-self: center; }
+.hero-note { font-size: .9rem; }
+.workflow-section { margin-top: 2.5rem; }
+.workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.workflow-grid h3 { font-size: 1.35rem; margin: .7rem 0 .4rem; }
+.workflow-grid p { color: var(--muted); }
+.step-number { color: var(--accent); font-size: .75rem; font-weight: 750; letter-spacing: .09em; }
+.panel, .login-form, .inquiry-form { border-radius: 1rem; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 5px 20px #193a3208; }
+.panel { padding: clamp(1rem, 3vw, 1.75rem); }
+.page-heading { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.inquiry-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.inquiry-list .panel { margin: 0; }
+.saved-fields { gap: 1rem; }
+.saved-fields > div { padding: .7rem .85rem; background: #f4f6f1; border-radius: .5rem; }
+.status { padding: .35rem .8rem; }
+.next-step { border-left: 4px solid var(--accent); }
+button, .button { min-height: 44px; border-radius: .5rem; }
+.login-form { max-width: 30rem; padding: clamp(1rem, 4vw, 2rem); gap: .8rem; }
+.login-form input { width: 100%; }
+.inquiry-container { max-width: 48rem; margin: 0 auto; }
+.inquiry-container h1 { color: var(--ink); }
+.inquiry-container > p { color: var(--muted); }
+.inquiry-form { padding: clamp(1rem, 4vw, 2rem); }
+.form-group label { color: var(--ink); }
+.form-group input, .form-group select, .form-group textarea { border-color: #879b90; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: 3px solid #9b5b00; outline-offset: 2px; border-color: var(--accent); }
+.form-group small, .field-requirement, #character-counter { color: var(--muted); }
+.form-group .error-message { color: #a33124; }
+.submit-button { background: var(--accent); }
+.submit-button:hover { background: #193a32; }
+@media (max-width: 48rem) {
+    .workshop-hero, .workflow-grid, .inquiry-list { grid-template-columns: minmax(0, 1fr); }
+    .workshop-bike { max-width: 220px; }
+    header nav { margin-left: 0; }
+}
