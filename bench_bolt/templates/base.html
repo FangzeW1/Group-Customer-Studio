@@ -19,7 +19,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Log out</button>
         </form>
-        {% elif request.endpoint != 'index' %}
+        {% elif request.endpoint not in ('index', 'auth.login') %}
         <a href="{{ url_for('auth.login') }}">Coordinator login</a>
         {% endif %}
     </header>
