@@ -271,3 +271,17 @@ button, .button { min-height: 44px; border-radius: .5rem; }
     .workshop-bike { max-width: 220px; }
     header nav { margin-left: 0; }
 }
+
+
+/* Compact desktop presentation; preserve mobile sizing and user zoom. */
+@media (min-width: 64rem) {
+    :root { font-size: 80%; }
+    body { padding: clamp(1rem, 2.4vw, 2.5rem); }
+    .workshop-hero { padding: clamp(1.5rem, 4vw, 4rem); }
+    .workshop-hero h1 { font-size: clamp(2rem, 4vw, 3.6rem); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .workshop-bike { max-width: 21.25rem; }
+    .panel { padding: clamp(1rem, 2.4vw, 1.75rem); }
+    .login-form, .inquiry-form { padding: clamp(1rem, 3.2vw, 2rem); }
+    button, .button { min-height: 2.75rem; }
+}
