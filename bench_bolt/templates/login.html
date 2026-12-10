@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Coordinator login | Bench &amp; Bolt{% endblock %}
+{% block title %}Employee login | Bench &amp; Bolt{% endblock %}
 {% block content %}
-<h1>Coordinator login</h1>
+<h1>Employee login</h1>
 {% if login_available %}
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 <form class="login-form" method="post" action="{{ url_for('auth.login') }}">
@@ -13,6 +13,6 @@
     <button type="submit">Log in</button>
 </form>
 {% else %}
-<p>Coordinator login is unavailable.</p>
+<p>Employee login is unavailable.</p>
 {% endif %}
 {% endblock %}

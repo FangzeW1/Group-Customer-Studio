@@ -186,7 +186,7 @@ def test_development_with_no_credentials_denies_login_and_inquiry_access(tmp_pat
         "SECRET_KEY": None, "COORDINATOR_USERNAME": None, "COORDINATOR_PASSWORD_HASH": None,
     })
     client = app.test_client()
-    assert b"Coordinator login is unavailable." in client.get("/login").data
+    assert b"Employee login is unavailable." in client.get("/login").data
     assert client.post("/login", data=CREDENTIALS).status_code == 400
     assert client.get("/inquiries/_auth-probe").location == "/login"
 
