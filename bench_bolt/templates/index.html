@@ -11,8 +11,8 @@
             <a class="button hero-secondary" href="{{ url_for('inquiries.queue') }}">Open inquiry queue</a>
         </div>
         {% else %}
-        <p class="hero-note">Sign in as the coordinator to create and manage repair inquiries.</p>
-        <a class="button" href="{{ url_for('auth.login') }}">Coordinator login →</a>
+        <p class="hero-note">Sign in as an employee to create and manage repair inquiries.</p>
+        <a class="button" href="{{ url_for('auth.login') }}">Employee login →</a>
         {% endif %}
     </div>
     <svg class="workshop-bike" viewBox="0 0 300 230" aria-hidden="true" focusable="false">
