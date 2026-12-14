@@ -80,10 +80,16 @@ template macro so their displayed values and labels agree.
 | Queue, detail, status interface, integration checks | JoshMathai with AI assistance | Pending team record |
 | Workflow verification and final test evidence | Ximena proposed; team confirmation pending | Pending team record |
 
-Real classmate trial: **pending**. Record the classmate's name, task attempted,
-observed result, resulting change (or no change), and retest here. The task is
-in [PART3.md](PART3.md#verification-and-classmate-task). Simulated customer
-input is labeled in [the discovery notes](customer-kit/CUSTOMER-NOTES.md).
+Real classmate trial: **completed**. A real classmate tested the
+application and submitted feedback through
+[GitHub Issue #8](https://github.com/FangzeW1/Group-Customer-Studio/issues/8).
+The review identified improvements to the inquiry form's required and
+optional field indicators and its live character counter. The feedback
+was addressed, and the reviewer confirmed the improvements.
+
+Simulated customer input is labeled in
+[the discovery notes](customer-kit/CUSTOMER-NOTES.md).
+
 
 ## Integrated Build
 
